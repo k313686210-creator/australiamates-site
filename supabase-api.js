@@ -52,7 +52,8 @@
         lat: Number(e.lat), lng: Number(e.lng), desc: e.description, gear: e.gear,
         capacity: e.capacity, business: !!e.is_business, host, joined: Number(joined),
         status: e.status || 'approved', reviewNote: e.review_note || null,
-        image: IMAGE_CATEGORIES.includes(e.category) ? e.category : 'forest'
+        image: IMAGE_CATEGORIES.includes(e.category) ? e.category : 'forest',
+        cover: e.cover_path ? ((root.AM_CONFIG || {}).SUPABASE_URL || '') + '/storage/v1/object/public/event-covers/' + e.cover_path : null
       };
     }
 
@@ -153,6 +154,28 @@
           p_accepted: d.accepted === true, p_version: d.version
         }));
         return { ok: true, id };
+      }
+
+      // ───── 编辑活动 / 封面图 / 活动聊天 ─────
+      if (p0 === 'events' && post && p1 && p2 === 'edit') {
+        data(await sb.rpc('update_event', {
+          p_event_id: p1, p_title: d.title, p_cat: d.cat, p_date: d.date, p_time: d.time,
+          p_desc: d.desc, p_gear: d.gear || '', p_address: d.address, p_meeting_notes: d.meetingNotes || '',
+          p_lat: d.lat, p_lng: d.lng, p_location_confirmed: d.locationConfirmed === true,
+          p_capacity: d.capacity, p_planning_only: d.planningOnly === true
+        }));
+        return { ok: true };
+      }
+      if (p0 === 'events' && post && p1 && p2 === 'cover') {
+        const path = user.id + '/' + p1 + '-' + Date.now() + '.jpg';
+        const up = await sb.storage.from('event-covers').upload(path, d.blob, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) { if (typeof console !== 'undefined') console.error('cover upload', up.error); throw fail('upload_failed'); }
+        data(await sb.rpc('set_event_cover', { p_event_id: p1, p_path: path }));
+        return { ok: true };
+      }
+      if (p0 === 'events' && p1 && p2 === 'messages') {
+        if (post) { data(await sb.rpc('send_event_message', { p_event_id: p1, p_body: d.body })); return { ok: true }; }
+        return { messages: data(await sb.rpc('list_event_messages', { p_event_id: p1 })), me: user.id };
       }
 
       // ───── 针对某场活动的操作 ─────
