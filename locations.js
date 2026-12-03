@@ -13,6 +13,31 @@ function attachLocationForm(form,cityId,oldPlaceId){
  let marker=null;
  function pin(latlng){section.querySelector('[name=lat]').value=latlng.lat.toFixed(6);section.querySelector('[name=lng]').value=latlng.lng.toFixed(6);confirmation.checked=false;section.querySelector('.pin-status').textContent=tr('已标点：','Pin selected: ')+latlng.lat.toFixed(5)+', '+latlng.lng.toFixed(5);if(!marker){marker=L.marker(latlng,{draggable:true}).addTo(picker);marker.on('dragend',()=>pin(marker.getLatLng()))}else marker.setLatLng(latlng)}
  picker.on('click',ev=>pin(ev.latlng));
+
+ // 地址联想:输入时下方给出澳洲境内的地址选项,点选后自动填入地址并在地图上标点
+ const box=document.createElement('ul');box.className='addr-suggest';box.hidden=true;box.setAttribute('role','listbox');address.closest('label').after(box);
+ let timer=null,ctl=null,lastQ='';
+ const hide=()=>{box.hidden=true;box.innerHTML=''};
+ const fmt=p=>{const street=[p.housenumber,p.street].filter(Boolean).join(' ');const head=p.name&&p.name!==p.street?p.name:'';const area=[p.district||p.locality,p.city||p.county].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' ');const tail=[p.state,p.postcode].filter(Boolean).join(' ');return [head,street,area,tail].filter(Boolean).join(', ')};
+ async function search(q){
+  if(ctl)ctl.abort();ctl=new AbortController();
+  const c=cities[document.getElementById(cityId).value].places[0];
+  try{
+   const r=await fetch('https://photon.komoot.io/api/?lang=en&limit=8&bbox=112,-44,154,-10&lat='+c[1]+'&lon='+c[2]+'&q='+encodeURIComponent(q),{signal:ctl.signal});
+   if(!r.ok)return hide();
+   const rows=((await r.json()).features||[]).filter(f=>f.properties&&f.properties.countrycode==='AU');
+   const seen=new Set(),items=[];
+   rows.forEach(f=>{const text=fmt(f.properties);if(text&&!seen.has(text)){seen.add(text);items.push({text,lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]})}});
+   if(!items.length){box.innerHTML='<li class="none">'+tr('没有找到匹配的地址，请继续补充，或直接在地图上点选。','No matching address. Keep typing or pin the point on the map.')+'</li>';box.hidden=false;return}
+   box.innerHTML=items.map((it,i)=>'<li role="option" tabindex="0" data-i="'+i+'"></li>').join('')+'<li class="credit">'+tr('地址联想由 OpenStreetMap 提供','Address suggestions by OpenStreetMap')+'</li>';
+   [...box.querySelectorAll('[data-i]')].forEach(li=>{const it=items[li.dataset.i];li.textContent=it.text;const pick=()=>{address.value=it.text;lastQ=it.text;hide();pin({lat:it.lat,lng:it.lng});picker.setView([it.lat,it.lng],16);updateLink()};li.addEventListener('mousedown',e=>{e.preventDefault();pick()});li.addEventListener('keydown',e=>{if(e.key==='Enter')pick()})});
+   box.hidden=false;
+  }catch(e){if(e.name!=='AbortError')hide()}
+ }
+ address.setAttribute('autocomplete','off');
+ address.addEventListener('input',()=>{const q=address.value.trim();clearTimeout(timer);if(q.length<3||q===lastQ){hide();return}lastQ=q;timer=setTimeout(()=>search(q),350)});
+ address.addEventListener('blur',()=>setTimeout(hide,150));
+ address.addEventListener('keydown',e=>{if(e.key==='Escape')hide();if(e.key==='ArrowDown'){const f=box.querySelector('[data-i]');if(f){e.preventDefault();f.focus()}}});
  document.getElementById(cityId).addEventListener('change',()=>{const p=cities[document.getElementById(cityId).value].places[0];picker.setView([p[1],p[2]],12);if(marker){picker.removeLayer(marker);marker=null}section.querySelector('[name=lat]').value='';section.querySelector('[name=lng]').value='';section.querySelector('.pin-status').textContent=tr('尚未标点','No pin selected');updateLink()});
  form.addEventListener('submit',ev=>{if(!section.querySelector('[name=lat]').value||!section.querySelector('[name=lng]').value){ev.preventDefault();ev.stopImmediatePropagation();toast(tr('请先在地图上标出集合点。','Please pin the meeting point first.'))}},true);
  const modal=document.getElementById('modal');modal.addEventListener('close',()=>picker.remove(),{once:true});requestAnimationFrame(()=>picker.invalidateSize());

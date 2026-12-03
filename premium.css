@@ -81,3 +81,7 @@ footer a,footer button{color:#d6e4dd}
 @media(max-width:720px){header{height:64px;gap:10px}.hero{margin:14px 14px 0;min-height:460px;border-radius:22px}.hero-copy{min-height:460px;padding:40px 24px}.hero p{font-size:15px}.photo-caption{display:none}.grid{grid-template-columns:1fr}.explore{padding:36px 14px}.modal-body{padding:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:1180px){header{padding:0 20px;gap:14px}header nav{gap:12px}header nav button{font-size:14px}.brand small{display:none}.header-actions{gap:10px}.header-actions .primary{padding:10px 16px;font-size:14px}}
+.addr-suggest{list-style:none;margin:-8px 0 8px;padding:6px;background:#fff;border:1px solid #d5ddd3;border-radius:14px;box-shadow:0 12px 30px -12px #0f2d2a40;max-height:280px;overflow:auto}
+.addr-suggest li{padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.5;cursor:pointer}
+.addr-suggest li[data-i]:hover,.addr-suggest li[data-i]:focus{background:#eef3e7;outline:0}
+.addr-suggest .none,.addr-suggest .credit{cursor:default;color:var(--muted);font-size:12px}
