@@ -32,8 +32,8 @@ header .primary:hover{background:#ffffff14}
 
 /* 首屏:双色调照片 + 古金细线 */
 .hero{display:block;position:relative;min-height:580px;margin:28px 4% 0;border-radius:28px;overflow:hidden;background:var(--ink);color:#fff;isolation:isolate}
-.hero-photo{position:absolute;inset:0;min-height:0;z-index:-2;background-color:#0f3a32;background-blend-mode:multiply;filter:saturate(.75) contrast(1.05);background-position:center 55%}
-.hero-photo:after{background:linear-gradient(95deg,#06191a 0%,#06191ae6 34%,#06191a66 66%,#06191a1a 100%),linear-gradient(0deg,#06191acc,transparent 38%)}
+.hero-photo{position:absolute;inset:0;min-height:0;z-index:-2;background-color:#6f9a8c;background-blend-mode:multiply;filter:saturate(.8) contrast(1.08) brightness(1.05);background-position:center 55%}
+.hero-photo:after{background:linear-gradient(95deg,#06191af2 0%,#06191ac4 32%,#06191a55 62%,#06191a00 100%),linear-gradient(0deg,#06191aaa,transparent 36%)}
 .hero-copy{position:relative;z-index:2;padding:84px 72px 72px;max-width:760px;min-height:580px;display:flex;flex-direction:column;justify-content:center}
 .hero .eyebrow{display:none}
 .hero-copy:before{content:'';display:block;width:56px;height:2px;background:var(--gold);margin-bottom:34px}
@@ -101,7 +101,7 @@ footer a,footer button{color:#d3e0d9}
 .addr-suggest li[data-i]:hover,.addr-suggest li[data-i]:focus{background:#eef2e8;outline:0}
 .addr-suggest .none,.addr-suggest .credit{cursor:default;color:var(--muted);font-size:12px}
 
-@media(max-width:1180px){header{padding:0 20px;gap:14px}header nav{gap:14px}header nav button{font-size:14px}header .brand small{display:none}.header-actions{gap:10px}.header-actions .primary{padding:9px 14px;font-size:14px}}
+@media(max-width:1180px){#accountBtn,.header-actions .primary:not(#publishTop){display:none}header{padding:0 20px;gap:14px}header nav{gap:14px}header nav button{font-size:14px}header .brand small{display:none}.header-actions{gap:10px}.header-actions .primary{padding:9px 14px;font-size:14px}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.hero-copy{padding:56px 36px}}
 @media(max-width:720px){header{height:62px;gap:10px}.hero{margin:14px 14px 0;min-height:480px;border-radius:20px}.hero-copy{min-height:480px;padding:44px 26px}.hero p{font-size:15px}.photo-caption{display:none}.grid{grid-template-columns:1fr}.explore{padding:40px 14px}.modal-body{padding:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
