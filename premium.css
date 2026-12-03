@@ -106,6 +106,6 @@ footer a,footer button{color:#d3e0d9}
 @media(max-width:720px){header{height:62px;gap:10px}.hero{margin:14px 14px 0;min-height:480px;border-radius:20px}.hero-copy{min-height:480px;padding:44px 26px}.hero p{font-size:15px}.photo-caption{display:none}.grid{grid-template-columns:1fr}.explore{padding:40px 14px}.modal-body{padding:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* 首屏改用原创插画:大洋路日落 */
-.hero-photo{background:#0b2430 url(great-ocean-road.webp) center 60%/cover no-repeat!important;background-blend-mode:normal;filter:none}
-.hero-photo:after{background:linear-gradient(95deg,#06191aeb 0%,#06191a99 30%,#06191a1f 58%,#06191a00 100%),linear-gradient(0deg,#06191a88,transparent 30%)}
+/* 首屏:大洋路十二门徒石日落实拍(Unsplash,摄影 Tiraya Adam) */
+.hero-photo{background:#0b2430 url('https://images.unsplash.com/photo-1542559272-819e1934ac51?auto=format&fit=crop&w=2200&q=80') center 72%/cover no-repeat!important;background-blend-mode:normal;filter:none}
+.hero-photo:after{background:linear-gradient(95deg,#06191af0 0%,#06191ab0 30%,#06191a40 56%,#06191a00 100%),linear-gradient(0deg,#06191a99,transparent 32%)}
