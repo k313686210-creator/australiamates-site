@@ -18,7 +18,8 @@ function attachLocationForm(form,cityId,oldPlaceId){
  const box=document.createElement('ul');box.className='addr-suggest';box.hidden=true;box.setAttribute('role','listbox');address.closest('label').after(box);
  let timer=null,ctl=null,lastQ='';
  const hide=()=>{box.hidden=true;box.innerHTML=''};
- const fmt=p=>{const street=[p.housenumber,p.street].filter(Boolean).join(' ');const head=p.name&&p.name!==p.street?p.name:'';const area=[p.district||p.locality,p.city||p.county].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' ');const tail=[p.state,p.postcode].filter(Boolean).join(' ');return [head,street,area,tail].filter(Boolean).join(', ')};
+ const AB={Victoria:'VIC','New South Wales':'NSW',Queensland:'QLD','South Australia':'SA','Western Australia':'WA',Tasmania:'TAS','Australian Capital Territory':'ACT','Northern Territory':'NT'};
+ const fmt=p=>{const street=[p.housenumber,p.street].filter(Boolean).join(' ');const head=p.name&&p.name!==p.street?p.name:'';const area=p.district||p.locality||p.city||p.county||'';const tail=[AB[p.state]||p.state,p.postcode].filter(Boolean).join(' ');return [head,street,area,tail].filter(Boolean).join(', ')};
  async function search(q){
   if(ctl)ctl.abort();ctl=new AbortController();
   const c=cities[document.getElementById(cityId).value].places[0];
@@ -27,10 +28,10 @@ function attachLocationForm(form,cityId,oldPlaceId){
    if(!r.ok)return hide();
    const rows=((await r.json()).features||[]).filter(f=>f.properties&&f.properties.countrycode==='AU');
    const seen=new Set(),items=[];
-   rows.forEach(f=>{const text=fmt(f.properties);if(text&&!seen.has(text)){seen.add(text);items.push({text,lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]})}});
+   rows.forEach(f=>{const text=fmt(f.properties);if(text&&!seen.has(text)){seen.add(text);items.push({text,p:f.properties,lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]})}});
    if(!items.length){box.innerHTML='<li class="none">'+tr('没有找到匹配的地址，请继续补充，或直接在地图上点选。','No matching address. Keep typing or pin the point on the map.')+'</li>';box.hidden=false;return}
    box.innerHTML=items.map((it,i)=>'<li role="option" tabindex="0" data-i="'+i+'"></li>').join('')+'<li class="credit">'+tr('地址联想由 OpenStreetMap 提供','Address suggestions by OpenStreetMap')+'</li>';
-   [...box.querySelectorAll('[data-i]')].forEach(li=>{const it=items[li.dataset.i];li.textContent=it.text;const pick=()=>{address.value=it.text;lastQ=it.text;hide();pin({lat:it.lat,lng:it.lng});picker.setView([it.lat,it.lng],16);updateLink()};li.addEventListener('mousedown',e=>{e.preventDefault();pick()});li.addEventListener('keydown',e=>{if(e.key==='Enter')pick()})});
+   [...box.querySelectorAll('[data-i]')].forEach(li=>{const it=items[li.dataset.i];li.textContent=it.text;const pick=async()=>{address.value=it.text;lastQ=it.text;hide();pin({lat:it.lat,lng:it.lng});picker.setView([it.lat,it.lng],16);updateLink();if(!it.p.postcode||!(it.p.street||it.p.name!==it.p.district)){try{const rv=await fetch('https://photon.komoot.io/reverse?lang=en&limit=5&radius=1&lat='+it.lat+'&lon='+it.lng).then(r=>r.json());const near=(rv.features||[]).map(f=>f.properties).find(q=>q.countrycode==='AU'&&q.postcode&&(q.street||q.type==='street'));if(near&&address.value===it.text){const text=fmt({...it.p,street:it.p.street||(near.type==='street'?near.name:near.street),postcode:it.p.postcode||near.postcode,district:it.p.district||near.district});address.value=text;lastQ=text;updateLink()}}catch(e){}}};li.addEventListener('mousedown',e=>{e.preventDefault();pick()});li.addEventListener('keydown',e=>{if(e.key==='Enter')pick()})});
    box.hidden=false;
   }catch(e){if(e.name!=='AbortError')hide()}
  }
