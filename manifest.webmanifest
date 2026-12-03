@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "澳塔 Australia Mates",
+  "short_name": "Australia Mates",
+  "description": "A local demonstration of social activities across Australia. No real bookings or payments.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8faf7",
+  "theme_color": "#184e3c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
