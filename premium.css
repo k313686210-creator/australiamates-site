@@ -109,3 +109,12 @@ footer a,footer button{color:#d3e0d9}
 /* 首屏:大洋路十二门徒石日落实拍(Unsplash,摄影 Tiraya Adam) */
 .hero-photo{background:#0b2430 url('https://images.unsplash.com/photo-1542559272-819e1934ac51?auto=format&fit=crop&w=2200&q=80') center 72%/cover no-repeat!important;background-blend-mode:normal;filter:none}
 .hero-photo:after{background:linear-gradient(95deg,#06191af0 0%,#06191ab0 30%,#06191a40 56%,#06191a00 100%),linear-gradient(0deg,#06191a99,transparent 32%)}
+
+/* account page alignment */
+.account-panel .eyebrow:before{display:none}
+.account-panel details{margin:0 0 12px;font-size:15px}
+.account-panel summary{padding:6px 0;cursor:pointer}
+.account-panel form.form,.account-panel .form{margin-top:18px}
+.account-panel .check input{margin:4px 0 0;width:18px;flex:0 0 18px}
+.account-panel label.check{gap:10px;padding:0}
+.account-panel .policy-box{padding:18px 20px}
