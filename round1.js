@@ -149,10 +149,11 @@ nav=function(){
  const top=$('#topnav');
  const admin=[...top.children].find(b=>b.textContent===tr('管理后台','Admin'));
  top.innerHTML='';
- [['discover',tr('发现活动','Discover')],['mine',tr('我的活动','My activities')],['business',tr('商家入驻','For businesses')],['about',tr('关于我们','About us')]].forEach(([p,label])=>{
+ [['discover',tr('发现活动','Discover')],['mine',tr('我的活动','My activities')],['about',tr('关于我们','About us')]].forEach(([p,label])=>{
   const b=document.createElement('button');b.textContent=label;b.dataset.page=p;b.className=page===p?'active':'';b.onclick=()=>navigate(p);top.append(b)});
  if(admin)top.append(admin);
  $('#publishTop').textContent='+ '+tr('发布活动','Host an activity');
+ {let b=$('#bizTop');if(!b){b=document.createElement('button');b.id='bizTop';b.className='language';b.type='button';b.onclick=()=>navigate('business');$('.header-actions').prepend(b)}b.textContent=tr('商家入驻','For businesses');b.classList.toggle('active',page==='business')}
  tabbar();footer()};
 
 function tabbar(){

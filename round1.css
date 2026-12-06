@@ -156,3 +156,8 @@
 .account-panel .check input{width:16px;height:16px;flex:0 0 16px;margin:3px 0 0}
 .account-panel .policy-box .check{margin:14px 0 8px}
 .account-panel .policy-link{padding:4px 12px 8px 0}
+
+#bizTop{white-space:nowrap;font-size:14px;color:#cddbd3}
+#bizTop:hover,#bizTop.active{color:#fff}
+@media(max-width:1100px){#bizTop{font-size:13px}}
+@media(max-width:720px){#bizTop{display:none}}
