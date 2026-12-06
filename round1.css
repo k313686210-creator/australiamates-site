@@ -161,3 +161,6 @@
 #bizTop:hover,#bizTop.active{color:#fff}
 @media(max-width:1100px){#bizTop{font-size:13px}}
 @media(max-width:720px){#bizTop{display:none}}
+
+/* 页脚:栏目靠左紧凑排列,不在宽屏上撑开 */
+@media(min-width:901px){.foot-grid{grid-template-columns:minmax(280px,440px) 180px 220px;gap:72px;justify-content:start}}
