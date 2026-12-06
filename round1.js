@@ -188,6 +188,6 @@ render=function(){
  if(page==='about'){if(map){map.remove();map=null}document.title=tr('关于我们 · 澳塔','About us · Australia Mates');nav();renderAbout();return}
  prevRender()};
 
-if(page==='about')render();
+render();
 openFromHash();
 })();
