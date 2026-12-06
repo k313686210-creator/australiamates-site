@@ -1,0 +1,191 @@
+'use strict';
+/* 第一轮优化:首页重排、筛选、详情增强、导航/页脚/关于我们。
+   在 live.js 之后加载,通过包装全局函数生效,不改动数据层。 */
+(()=>{
+const tr=(a,b)=>lang==='zh'?a:b;
+const ZONE=e=>cities[e.city]?.zone||'Australia/Sydney';
+const nowIn=zone=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(/\s/g,' ');
+const todayIn=zone=>nowIn(zone).slice(0,10);
+const addDays=(ymd,n)=>{const d=new Date(ymd+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+window.AM_isPast=e=>(e.date+' '+e.time)<nowIn(ZONE(e));
+
+/* ---------- 筛选状态 ---------- */
+const F={date:'all',custom:'',open:false,sort:'soon'};
+try{Object.assign(F,JSON.parse(sessionStorage.getItem('am-filters')||'{}'))}catch{}
+const saveF=()=>{try{sessionStorage.setItem('am-filters',JSON.stringify(F))}catch{}};
+try{view=sessionStorage.getItem('am-view')||'list'}catch{view='list'}
+
+function inDate(e){
+ if(F.date==='all')return true;
+ const today=todayIn(ZONE(e));
+ if(F.date==='today')return e.date===today;
+ if(F.date==='7d')return e.date>=today&&e.date<=addDays(today,6);
+ if(F.date==='weekend'){const d=new Date(today+'T00:00:00Z').getUTCDay();let s,en;
+  if(d===6){s=today;en=addDays(today,1)}else if(d===0){s=today;en=today}else{s=addDays(today,6-d);en=addDays(today,7-d)}
+  return e.date>=s&&e.date<=en}
+ if(F.date==='custom')return !F.custom||e.date===F.custom;
+ return true}
+
+const prevFiltered=filtered;
+filtered=function(){
+ const list=prevFiltered().filter(e=>!window.AM_isPast(e)&&inDate(e)&&(!F.open||e.capacity-e.joined>0));
+ if(F.sort==='spots')list.sort((a,b)=>(b.capacity-b.joined)-(a.capacity-a.joined)||(a.date+a.time).localeCompare(b.date+b.time));
+ return list};
+
+const dateLabel=()=>({today:tr('今天','Today'),weekend:tr('本周末','This weekend'),'7d':tr('未来七天','Next 7 days'),custom:F.custom||tr('自选日期','Pick a date')})[F.date]||'';
+function activeChips(){
+ const out=[];
+ if(city!=='all')out.push(['city',cityName(city)]);
+ if(category!=='all')out.push(['cat',icon(category)+' '+catName(category)]);
+ if(query.trim())out.push(['q','“'+query.trim()+'”']);
+ if(F.date!=='all')out.push(['date',dateLabel()]);
+ if(F.open)out.push(['open',tr('仅看有名额','Places left')]);
+ return out}
+
+function syncControls(){
+ const c=$('#cityFilter');if(c)c.value=city;
+ const s=$('#search');if(s&&s.value!==query)s.value=query;
+ document.querySelectorAll('.categories [data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===category));
+ document.querySelectorAll('[data-date]').forEach(b=>b.classList.toggle('active',b.dataset.date===F.date));
+ const o=$('#openOnly');if(o){o.classList.toggle('active',F.open);o.setAttribute('aria-pressed',String(F.open))}
+ const so=$('#sortBy');if(so)so.value=F.sort;
+ const cd=$('#customDate');if(cd){cd.hidden=F.date!=='custom';cd.value=F.custom}
+ saveF()}
+
+function clearOne(k){
+ if(k==='city')city='all';else if(k==='cat')category='all';else if(k==='q')query='';
+ else if(k==='date'){F.date='all';F.custom=''}else if(k==='open')F.open=false;
+ syncControls();updateResults()}
+function clearAll(){city='all';category='all';query='';F.date='all';F.custom='';F.open=false;syncControls();updateResults()}
+
+/* ---------- 结果区:已选条件 + 空状态 ---------- */
+const prevUpdate=updateResults;
+updateResults=function(){prevUpdate();decorate()};
+function decorate(){
+ const bar=$('#activeFilters');
+ if(bar){const chips=activeChips();
+  bar.innerHTML=chips.length?chips.map(([k,v])=>`<span class="af-chip">${esc(v)}<button type="button" data-clear="${k}" aria-label="${tr('移除条件','Remove filter')}">×</button></span>`).join('')+`<button type="button" class="af-clear" id="clearAll">${tr('清除全部','Clear all')}</button>`:'';
+  bar.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>clearOne(b.dataset.clear));
+  const ca=$('#clearAll');if(ca)ca.onclick=clearAll}
+ const empty=document.querySelector('#results .empty');
+ if(empty){
+  const any=activeChips().length>0;
+  empty.innerHTML=any
+   ?`<h3>${tr('没有符合条件的活动','No activities match')}</h3><p>${tr('放宽条件，或看看其他日期；也可以自己发起一场。','Loosen the filters, try other dates, or host one yourself.')}</p><div class="empty-actions"><button class="outline" id="emClear">${tr('清除全部条件','Clear filters')}</button>${F.date!=='all'?`<button class="outline" id="emDates">${tr('查看所有日期','Any date')}</button>`:''}<button class="primary" id="emHost">${tr('发起一场活动','Host an activity')}</button></div>`
+   :`<h3>${tr('近期还没有活动','Nothing on yet')}</h3><p>${tr('这里会显示未来的活动。成为第一个发起的人吧。','Upcoming activities show here. Be the first to host one.')}</p><div class="empty-actions"><button class="primary" id="emHost">${tr('发起一场活动','Host an activity')}</button></div>`;
+  const a=$('#emClear');if(a)a.onclick=clearAll;
+  const b=$('#emDates');if(b)b.onclick=()=>{F.date='all';F.custom='';syncControls();updateResults()};
+  const h=$('#emHost');if(h)h.onclick=()=>publish()}}
+
+/* ---------- 卡片 ---------- */
+card=function(e,row=false){
+ const saved=state.saved.includes(e.id),left=e.capacity-e.joined,img=esc(e.cover||photo[e.image]||photo.forest);
+ const tag=`<span class="small-tag ${e.business?'sponsored':''}">${e.business?t('ad'):icon(e.cat)+' '+catName(e.cat)}</span>`;
+ const spots=left<=0?`<strong class="spots-full">${tr('已满','Full')}</strong>`:`<span class="${left<=2?'spots-low':''}">${tr('还剩 '+left+' 个名额',left+' places left')}</span>`;
+ const cost=e.cost?`<strong>${t(e.cost==='aa'?'aa':'free')}</strong>`:`<span class="muted-s">${tr('费用见详情','Cost: see details')}</span>`;
+ const saveBtn=`<button class="save ${saved?'saved':''}" data-save="${esc(e.id)}" aria-label="${saved?t('saved'):t('save')}">${saved?'♥':'♡'}</button>`;
+ return `<article class="${row?'event-row':'event-card'}" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(loc(e.title))}">${row?`<img src="${img}" alt="" loading="lazy">`:`<div class="card-image"><img src="${img}" alt="" loading="lazy">${saveBtn}${tag}</div>`}<div class="${row?'':'card-info'}"><div class="event-date">${dateText(e)}</div><h3 class="event-title">${esc(loc(e.title))}</h3><div class="event-place">⌖ ${esc(cityName(e.city))} · ${esc(e.place)}</div><div class="event-host">${tr('发起人','Host')} ${esc(e.host||'')}</div>${row?tag:''}<div class="card-bottom"><span>${spots}</span>${row?saveBtn:cost}</div></div></article>`};
+
+/* ---------- 首页 ---------- */
+function setView(v){view=v;try{sessionStorage.setItem('am-view',v)}catch{}
+ $('#listView').classList.toggle('selected',v==='list');$('#mapView').classList.toggle('selected',v==='map');updateResults()}
+
+renderDiscover=function(){
+ const dateChips=[['all',tr('全部日期','Any date')],['today',tr('今天','Today')],['weekend',tr('本周末','This weekend')],['7d',tr('未来七天','Next 7 days')],['custom',tr('自选日期','Pick a date')]];
+ $('#app').innerHTML=`<section class="hero hero-compact"><div class="hero-copy"><h1>${tr('发现全澳活动，<br>找到一起参加的人','Discover activities across Australia,<br>and people to join you')}</h1><p>${tr('徒步、咖啡、桌游、骑行……选一座城市，看看接下来有什么。','Hikes, coffee, board games, rides… pick a city and see what is coming up.')}</p><form class="hero-search" id="heroSearch" role="search"><div class="select-wrap"><select id="cityFilter" aria-label="${t('city')}">${cityOptions(city,true)}</select></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" enterkeyhint="search" placeholder="${t('search')}" value="${esc(query)}" aria-label="${t('search')}"></label><button class="primary" type="submit">${tr('发现活动','Discover')}</button></form></div><div class="hero-photo" role="img" aria-label="Twelve Apostles at sunset, Great Ocean Road"><span class="photo-pill">${tr('氛围照片，非活动实拍','Mood photo, not from an activity')} · ${t('heroTag')}</span></div></section>
+<section class="explore" id="explore"><div class="section-top"><div><h2>${tr('近期活动','Coming up')}</h2><p>${tr('按开始时间排列，已结束的不显示。','Sorted by start time. Finished activities are hidden.')}</p></div><div class="view-switch"><button id="listView" class="${view==='list'?'selected':''}">☷ ${t('list')}</button><button id="mapView" class="${view==='map'?'selected':''}">◫ ${t('map')}</button></div></div>
+<div class="categories" role="group" aria-label="${tr('兴趣分类','Interests')}"><button class="chip ${category==='all'?'active':''}" data-cat="all">✳ ${t('all')}</button>${cats.map(c=>`<button class="chip ${category===c[0]?'active':''}" data-cat="${c[0]}">${c[1]} ${catName(c[0])}</button>`).join('')}</div>
+<div class="filter-row" role="group" aria-label="${tr('日期与名额','Date and places')}">${dateChips.map(([k,v])=>`<button class="chip" data-date="${k}">${v}</button>`).join('')}<input type="date" id="customDate" hidden aria-label="${tr('选择日期','Choose a date')}"><button class="chip" id="openOnly" aria-pressed="false">${tr('仅看有名额','Places left only')}</button><label class="sort-wrap"><span>${tr('排序','Sort')}</span><select id="sortBy"><option value="soon">${tr('最近开始','Soonest')}</option><option value="spots">${tr('名额最多','Most places')}</option></select></label></div>
+<div class="active-filters" id="activeFilters" aria-live="polite"></div>
+<div class="results-head"><span><strong id="resultCount"></strong> ${t('count')}</span></div><div id="results"></div></section>
+<section class="merchant-banner host-banner"><div><h3>${tr('发起一场活动','Host an activity')}</h3><p>${tr('想去的地方、想做的事，写下来。审核通过后展示给全澳的人。','Write down where you want to go and what you want to do. It is shown to people across Australia after review.')}</p></div><button class="primary" id="hostBanner">${tr('发布活动','Host an activity')}</button></section>
+<section class="how"><h2>${tr('怎么用','How it works')}</h2><div class="how-grid"><div class="how-card"><strong>${tr('1. 完善资料','1. Set up your profile')}</strong><p>${tr('用邮箱验证码登录，填昵称、城市，并声明已满 18 岁。','Sign in with an email code, add a name and city, and confirm you are 18+.')}</p></div><div class="how-card"><strong>${tr('2. 找活动，提交申请','2. Find one and request to join')}</strong><p>${tr('用城市、日期、兴趣筛选。申请后等发起人接纳，名额才算确认。','Filter by city, date and interest. A place is confirmed only after the host accepts.')}</p></div><div class="how-card"><strong>${tr('3. 聊一聊，再出发','3. Chat, then go')}</strong><p>${tr('被接纳后可在活动聊天里确认细节。费用和安排以发起人说明为准，目前不支持在线支付。','After acceptance, confirm details in the activity chat. Costs and plans are set by the host; online payment is not available yet.')}</p></div></div></section>`;
+ $('#cityFilter').onchange=e=>{city=e.target.value;syncControls();updateResults()};
+ $('#search').oninput=e=>{query=e.target.value;updateResults()};
+ $('#heroSearch').onsubmit=ev=>{ev.preventDefault();updateResults();$('#explore').scrollIntoView({behavior:'smooth',block:'start'})};
+ document.querySelectorAll('.categories [data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;syncControls();updateResults()});
+ document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{F.date=b.dataset.date;if(F.date!=='custom')F.custom='';syncControls();updateResults();if(F.date==='custom')$('#customDate').focus()});
+ $('#customDate').onchange=e=>{F.custom=e.target.value;syncControls();updateResults()};
+ $('#openOnly').onclick=()=>{F.open=!F.open;syncControls();updateResults()};
+ $('#sortBy').onchange=e=>{F.sort=e.target.value;syncControls();updateResults()};
+ $('#listView').onclick=()=>setView('list');$('#mapView').onclick=()=>setView('map');
+ $('#hostBanner').onclick=()=>publish();
+ syncControls();updateResults()};
+
+/* ---------- 详情增强 ---------- */
+const prevDetails=details;
+details=function(id){prevDetails(id);try{enhance(id)}catch(err){console.error(err)}};
+function enhance(id){
+ const e=all().find(x=>x.id===id);
+ if(!e||!document.querySelector('#modalContent .detail-grid'))return;
+ try{history.replaceState(null,'','#event='+id)}catch{}
+ const items=[...document.querySelectorAll('#modalContent .detail-item')],left=e.capacity-e.joined;
+ if(items[2])items[2].innerHTML=`<small>${tr('名额','Places')}</small>${left>0?tr('还剩 '+left+' 个',left+' left'):tr('已满','Full')}<br><small>${tr(e.joined+'/'+e.capacity+' 人已确认（含发起人）',e.joined+'/'+e.capacity+' confirmed, incl. host')}</small>`;
+ if(items[3]&&!e.cost)items[3].innerHTML=`<small>${tr('费用','Cost')}</small>${tr('平台不收费','No platform fee')}<br><small>${tr('活动本身的费用、收款人和退款安排，以发起人在下方说明为准；本站不处理付款。','Any activity cost, payee and refund terms are set by the host below. We do not process payments.')}</small>`;
+ const join=$('#detailJoin');
+ if(join&&left<=0&&!join.disabled){join.disabled=true;join.textContent=tr('已满','Full')}
+ const others=all().filter(x=>x.host===e.host&&x.id!==id&&x.status==='approved'&&!window.AM_isPast(x)).slice(0,3);
+ const notice=document.querySelector('#modalContent .notice');
+ if(notice){const box=document.createElement('div');box.className='host-box';
+  box.innerHTML=`<h3>${tr('发起人','Host')}</h3><p class="detail-copy">${esc(e.host||'')}${others.length?` · ${tr('TA 的其他活动','More from this host')}`:''}</p>${others.length?`<ul class="host-others">${others.map(o=>`<li><button type="button" data-other="${esc(o.id)}">${esc(loc(o.title))} · ${esc(dateText(o))}</button></li>`).join('')}</ul>`:''}`;
+  notice.before(box);box.querySelectorAll('[data-other]').forEach(b=>b.onclick=()=>details(b.dataset.other))}
+ const actions=document.querySelector('#modalContent .modal-actions');
+ if(actions&&!$('#copyLink')){const b=document.createElement('button');b.type='button';b.className='outline';b.id='copyLink';b.textContent=tr('复制链接','Copy link');
+  b.onclick=async()=>{const url=location.origin+location.pathname+'#event='+id;try{await navigator.clipboard.writeText(url);toast(tr('链接已复制。','Link copied.'))}catch{toast(url)}};actions.prepend(b)}}
+$('#modal').addEventListener('close',()=>{if(location.hash.startsWith('#event='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}});
+
+function openFromHash(){
+ const m=location.hash.match(/^#event=([\w-]+)/);if(!m)return;let n=0;
+ const iv=setInterval(()=>{n++;if(all().some(x=>x.id===m[1])){clearInterval(iv);details(m[1])}else if(n>40)clearInterval(iv)},500)}
+
+/* ---------- 导航 / 页脚 / 底部标签栏 ---------- */
+const POL=[['terms','用户条款','Terms of use'],['privacy','隐私政策','Privacy policy'],['community','社区规则','Community rules'],['host','活动发起人声明','Host declaration'],['participation','参加活动确认','Participation acknowledgement']];
+const MAIL='support@australiamates.com.au';
+const prevNav=nav;
+nav=function(){
+ prevNav();
+ const top=$('#topnav');
+ const admin=[...top.children].find(b=>b.textContent===tr('管理后台','Admin'));
+ top.innerHTML='';
+ [['discover',tr('发现活动','Discover')],['mine',tr('我的活动','My activities')],['about',tr('关于我们','About us')]].forEach(([p,label])=>{
+  const b=document.createElement('button');b.textContent=label;b.dataset.page=p;b.className=page===p?'active':'';b.onclick=()=>navigate(p);top.append(b)});
+ if(admin)top.append(admin);
+ $('#publishTop').textContent='+ '+tr('发布活动','Host an activity');
+ tabbar();footer()};
+
+function tabbar(){
+ let bar=$('#tabbar');
+ if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label',tr('主导航','Main'));document.body.append(bar)}
+ const items=[['discover','◎',tr('发现','Discover')],['mine','☺',tr('我的','Mine')],['publish','＋',tr('发布','Host')],['about','ⓘ',tr('关于','About')]];
+ bar.innerHTML=items.map(([p,i,l])=>`<button data-tab="${p}" class="${p===page?'active':''} ${p==='publish'?'tab-main':''}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
+ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.tab==='publish'?publish():navigate(b.dataset.tab))}
+
+function footer(){
+ $('#footer').innerHTML=`<div class="foot-grid"><div><strong>${tr('澳塔 · Australia Mates','Australia Mates')}</strong><p>${tr('运营公司','Operated by')}：K&amp;S INTERNATIONAL PTY LTD · ABN 12 126 680 315</p><p>${tr('联系与投诉','Contact and complaints')}：<a href="mailto:${MAIL}">${MAIL}</a></p></div><div><b>${tr('了解','Learn')}</b><button type="button" data-fnav="about">${tr('关于我们','About us')}</button><button type="button" data-fhelp>${tr('帮助','Help')}</button><a href="mailto:${MAIL}">${tr('联系我们','Contact us')}</a></div><div><b>${tr('规则与条款','Rules and terms')}</b>${POL.map(([k,zh,en])=>`<button type="button" data-fpol="${k}">${tr(zh,en)}</button>`).join('')}</div></div><div class="foot-note">${tr('仅限 18 岁以上 · 当前未开通在线支付 · 活动审核不等于安全认证 · 地图 © OpenStreetMap contributors','Adults 18+ only · Online payments not yet enabled · Activity review is not a safety certification · Maps © OpenStreetMap contributors')}</div>`;
+ document.querySelectorAll('[data-fnav]').forEach(b=>b.onclick=()=>navigate(b.dataset.fnav));
+ document.querySelectorAll('[data-fpol]').forEach(b=>b.onclick=()=>window.AM_showPolicy?.(b.dataset.fpol));
+ document.querySelectorAll('[data-fhelp]').forEach(b=>b.onclick=()=>document.getElementById('supportLauncher')?.click())}
+
+/* ---------- 关于我们 ---------- */
+function renderAbout(){
+ $('#app').innerHTML=`<section class="subpage about"><h1>${tr('关于澳塔','About Australia Mates')}</h1><p class="lede">${tr('澳塔帮助生活在澳洲的人，找到愿意一起参加活动的人：徒步、咖啡、桌游、骑行、学习小组……','Australia Mates helps people living in Australia find others to join activities with: hikes, coffee, board games, rides, study groups…')}</p>
+<div class="about-grid">
+<article><h3>${tr('我们是谁','Who we are')}</h3><p>${tr('澳塔由 K&S INTERNATIONAL PTY LTD（ABN 12 126 680 315）运营。','Australia Mates is operated by K&S INTERNATIONAL PTY LTD (ABN 12 126 680 315).')}</p><p>${tr('联系与投诉：','Contact and complaints: ')}<a href="mailto:${MAIL}">${MAIL}</a></p></article>
+<article><h3>${tr('平台做什么','What the platform does')}</h3><p>${tr('提供发布、查找和申请加入活动的工具。活动由发起人组织，我们不替发起人承担组织责任，也不保证活动一定举行。','We provide tools to post, find and request to join activities. Hosts organise their own activities; we do not guarantee that an activity takes place.')}</p></article>
+<article><h3>${tr('活动是谁办的','Who runs the activities')}</h3><p>${tr('目前站内活动均由用户或商家作为第三方发起，标注“商家活动”的由商家发起。我们暂无自营或联合举办的活动，日后出现会单独标注。','All activities here are run by users or businesses as third parties; “Business activity” marks those from businesses. We run none ourselves yet; if that changes it will be labelled.')}</p></article>
+<article><h3>${tr('审核看什么','What review checks')}</h3><p>${tr('提交的活动会被人工查看：信息是否完整、集合地点是否是具体的公共地点、内容是否涉及违法、骚扰、歧视、收费诈骗或纯广告引流。','Submitted activities are reviewed by a person for completeness, a specific public meeting place, and content involving illegal acts, harassment, discrimination, payment scams or pure advertising.')}</p><p>${tr('审核不核实发起人的身份或资质，也不检查现场安全，通过不等于安全认证。','Review does not verify the host’s identity or qualifications or check safety on site. Approval is not a safety certification.')}</p></article>
+<article><h3>${tr('费用与付款','Costs and payment')}</h3><p>${tr('目前没有在线支付，平台不收取用户费用。活动如有费用，收款人、金额、取消和退款规则由发起人在活动说明里写明，并自行与参加者处理。','There is no online payment and the platform charges users nothing. If an activity has a cost, the host states the payee, amount and cancellation and refund terms in the description and deals with participants directly.')}</p></article>
+<article><h3>${tr('遇到问题','If something goes wrong')}</h3><p>${tr('可在活动详情里举报或屏蔽发起人，也可以发邮件给我们。紧急情况请直接拨打 000。','Report an activity or block a host from its details, or email us. In an emergency call 000.')}</p></article>
+</div>
+<h2>${tr('规则与条款','Rules and terms')}</h2><div class="about-links">${POL.map(([k,zh,en])=>`<button class="outline" data-apol="${k}">${tr(zh,en)}</button>`).join('')}</div>
+<p class="notice">${tr('网站和条款仍在完善中，条款尚未经律师审阅。','The website and terms are still being refined; the terms have not been reviewed by a lawyer.')}</p></section>`;
+ document.querySelectorAll('[data-apol]').forEach(b=>b.onclick=()=>window.AM_showPolicy?.(b.dataset.apol))}
+
+const prevRender=render;
+render=function(){
+ if(page==='about'){if(map){map.remove();map=null}document.title=tr('关于我们 · 澳塔','About us · Australia Mates');nav();renderAbout();return}
+ prevRender()};
+
+if(page==='about')render();
+openFromHash();
+})();
