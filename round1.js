@@ -128,7 +128,9 @@ function enhance(id){
  const notice=document.querySelector('#modalContent .notice');
  if(notice){const box=document.createElement('div');box.className='host-box';
   box.innerHTML=`<h3>${tr('发起人','Host')}</h3><p class="detail-copy">${esc(e.host||'')}${others.length?` · ${tr('TA 的其他活动','More from this host')}`:''}</p>${others.length?`<ul class="host-others">${others.map(o=>`<li><button type="button" data-other="${esc(o.id)}">${esc(loc(o.title))} · ${esc(dateText(o))}</button></li>`).join('')}</ul>`:''}`;
-  notice.before(box);box.querySelectorAll('[data-other]').forEach(b=>b.onclick=()=>details(b.dataset.other))}
+  notice.before(box);box.querySelectorAll('[data-other]').forEach(b=>b.onclick=()=>details(b.dataset.other));
+  if(e.ownerId&&window.AM_members){const line=document.createElement('div');line.className='member-line';box.querySelector('h3').after(line);
+   window.AM_members([e.ownerId]).then(map=>{const m=map.get(e.ownerId);if(m&&line.isConnected){line.innerHTML=window.AM_memberLine(m);const old=box.querySelector('p.detail-copy');if(old&&!box.querySelector('.host-others'))old.remove()}})}}
  const actions=document.querySelector('#modalContent .modal-actions');
  if(actions&&!$('#copyLink')){const b=document.createElement('button');b.type='button';b.className='outline';b.id='copyLink';b.textContent=tr('复制链接','Copy link');
   b.onclick=async()=>{const url=location.origin+location.pathname+'#event='+id;try{await navigator.clipboard.writeText(url);toast(tr('链接已复制。','Link copied.'))}catch{toast(url)}};actions.prepend(b)}}

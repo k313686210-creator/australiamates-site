@@ -129,3 +129,23 @@
  .map-wrap{height:260px}
 }
 @media(max-width:720px){.hero-search .select-wrap{width:100%}.hero-search .select-wrap select{width:100%}}
+
+/* 个人资料、成员名片 */
+.avatar-img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:var(--mist)}
+.avatar-ph{display:inline-grid;place-items:center;font-weight:700;color:var(--ink);background:var(--mist)}
+.avatar-lg{width:84px;height:84px;font-size:30px}
+.avatar-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.avatar-row small{display:block;margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted);max-width:340px}
+.file-btn{display:inline-block;cursor:pointer;margin-right:8px}
+.profile-details{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.profile-details fieldset{border:0;padding:0;margin:0;min-width:0}
+.profile-details legend{font-size:14px;font-weight:600;padding:0;margin-bottom:8px}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 18px}
+.interest-grid{display:flex;flex-wrap:wrap;gap:8px}
+.interest{cursor:pointer;user-select:none}
+.member-line{display:flex;gap:12px;align-items:flex-start;margin:8px 0}
+.member-info strong{display:block}
+.member-info small{display:block;color:var(--muted);font-size:13px}
+.member-info p{margin:4px 0;font-size:14px;line-height:1.6;color:#46584f}
+.member-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#profile{background-position:center}

@@ -1,6 +1,6 @@
 // 条款文字请直接编辑本文件，并同步升级 VERSION 和数据库 app_settings.policy_version（两者必须一致）。
 (function(){
-const VERSION='2026-12-03-v2';
+const VERSION='2026-12-07-v3';
 const operator={name:'K&S International Pty Ltd',abn:'12 126 680 315',email:'support@australiamates.com.au',status:'Operated by K&S International Pty Ltd (ABN 12 126 680 315).'};
 const policies={
 terms:{zh:{title:'用户条款',text:`最后更新：2026 年 12 月 3 日
@@ -96,7 +96,7 @@ These terms are governed by the laws of Victoria, Australia, and the parties sub
 15. Contact
 K&S International Pty Ltd (ABN 12 126 680 315)
 support@australiamates.com.au`}},
-privacy:{zh:{title:'隐私政策',text:`最后更新：2026 年 12 月 3 日
+privacy:{zh:{title:'隐私政策',text:`最后更新：2026 年 12 月 7 日
 
 1. 谁负责你的个人信息
 K&S International Pty Ltd（ABN 12 126 680 315）负责处理你的个人信息，并按澳大利亚《1988 年隐私法》（Privacy Act 1988）及《澳大利亚隐私原则》（APPs）的要求处理。隐私事务联系邮箱：support@australiamates.com.au。
@@ -104,6 +104,7 @@ K&S International Pty Ltd（ABN 12 126 680 315）负责处理你的个人信息�
 2. 我们收集什么
 • 账号信息：登录邮箱。若你设置密码，密码由认证服务保存为加密形式，我们看不到明文。
 • 资料信息：显示名、城市、选填手机号、成年声明、你同意的条款版本及时间。
+• 个人资料（均为选填）：头像、性别、出生年份、兴趣爱好、个人简介。头像公开存储，任何知道链接的人都能查看，请勿使用含他人或隐私信息的图片。头像、简介、兴趣会向你发起或申请的活动的相关成员，以及你已通过审核的活动页面上的访客展示；性别和出生年份默认只有你和管理员能看到，仅当你勾选“向其他成员展示”时，才会以“性别和年龄段（如 30-39 岁）”的形式展示，不展示具体出生年份。你可随时修改或清空。
 • 使用信息：你发布的活动（含你填写的地址、地图标点和封面图）、报名申请及留言、活动聊天消息、收藏、举报、屏蔽、审核记录。封面图公开存储，任何知道链接的人都能查看，请勿上传含个人隐私的图片；活动聊天消息仅该活动的发起人和已通过的参与者可见，我们在举报或安全调查时可查阅。
 • 申请信息：发起人申请的联系邮箱、电话、活动名称和组织经验；商家入驻的名称、联系人、ABN 等资料。
 • 你选择分享的联系方式：仅在你勾选同意后提供给对应活动的发起人。
@@ -142,7 +143,7 @@ K&S International Pty Ltd（ABN 12 126 680 315）负责处理你的个人信息�
 隐私投诉请先发邮件给我们，我们会在 30 天内回复。如不满意，你可以向 OAIC 投诉（www.oaic.gov.au，电话 1300 363 992）。
 
 12. 政策变更
-我们可能更新本政策，重大变更会提示你确认新版本。`},en:{title:'Privacy policy',text:`Last updated: 3 December 2026
+我们可能更新本政策，重大变更会提示你确认新版本。`},en:{title:'Privacy policy',text:`Last updated: 7 December 2026
 
 1. Who is responsible for your personal information
 K&S International Pty Ltd (ABN 12 126 680 315) handles your personal information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs). Privacy contact: support@australiamates.com.au.
@@ -150,6 +151,7 @@ K&S International Pty Ltd (ABN 12 126 680 315) handles your personal information
 2. What we collect
 • Account: your sign-in email. If you set a password, the authentication service stores it in hashed form; we cannot see it.
 • Profile: display name, city, optional phone, adult declaration, and the policy version and time you accepted.
+• Personal profile (all optional): avatar, gender, birth year, interests and a short bio. Avatars are stored publicly and viewable by anyone with the link, so do not use images of other people or private information. Avatar, bio and interests are shown to members connected to activities you host or request, and to visitors on your approved activities’ pages. Gender and birth year are visible only to you and administrators by default; only if you tick “show to other members” are they shown as gender and an age range (such as 30-39), never the exact birth year. You can change or clear them at any time.
 • Activity: events you post (including the address, map pin and cover image you provide), requests and messages, activity chat messages, saves, reports, blocks and review records. Cover images are stored publicly and viewable by anyone with the link, so do not upload images containing private information. Chat messages are visible only to the activity's host and accepted participants; we may review them for reports or safety investigations.
 • Applications: host application email, phone, activity name and experience; business name, contact and ABN details for business applications.
 • Contact details you choose to share: given to a host only if you tick consent for that activity.

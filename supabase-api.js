@@ -122,6 +122,28 @@
       }
 
       // ───── 资料与申请 ─────
+      if (p0 === 'profile' && post && p1 === 'details') {
+        data(await sb.rpc('save_profile_details', {
+          p_gender: d.gender, p_birth_year: d.birthYear || null, p_interests: d.interests || [],
+          p_bio: d.bio || null, p_show: d.show === true
+        }));
+        return { ok: true };
+      }
+      if (p0 === 'profile' && post && p1 === 'avatar') {
+        if (d.blob) {
+          const path = user.id + '/' + Date.now() + '.jpg';
+          const up = await sb.storage.from('avatars').upload(path, d.blob, { contentType: 'image/jpeg', upsert: false });
+          if (up.error) { if (typeof console !== 'undefined') console.error('avatar upload', up.error); throw fail('upload_failed'); }
+          data(await sb.rpc('set_avatar', { p_path: path }));
+        } else {
+          data(await sb.rpc('set_avatar', { p_path: null }));
+        }
+        return { ok: true };
+      }
+      if (p0 === 'members' && !post) {
+        const ids = (query.get('ids') || '').split(',').filter(Boolean).slice(0, 50);
+        return { members: ids.length ? data(await sb.rpc('member_cards', { p_ids: ids })) : [] };
+      }
       if (p0 === 'profile' && post) {
         data(await sb.rpc('upsert_profile', {
           p_name: d.name, p_city: d.city, p_phone: d.phone || null, p_adult: d.adult === true,
