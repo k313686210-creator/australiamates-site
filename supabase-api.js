@@ -61,7 +61,7 @@
 
     async function api(path, body) {
       const [route, queryString] = String(path).split('?');
-      const [p0, p1, p2] = route.split('/');
+      const [p0, p1, p2, p3] = route.split('/');
       const query = new URLSearchParams(queryString || '');
       const post = body !== undefined;
       const d = body || {};
@@ -281,6 +281,10 @@
       if (p0 === 'admin' && p1 === 'members' && p2 && post) {
         data(await sb.rpc('admin_set_member_status', { p_user: p2, p_status: d.status, p_note: d.note }));
         return { ok: true };
+      }
+      if (p0 === 'admin' && p1 === 'merchants' && p2 && p3 === 'paid' && post) {
+        const until = data(await sb.rpc('admin_set_merchant_paid', { p_id: p2, p_days: Number(d.days), p_plan: d.plan, p_note: d.note || '' }));
+        return { ok: true, until };
       }
       if (p0 === 'admin' && p1 && p2 && post) {
         data(await sb.rpc('admin_review', { p_kind: p1, p_id: p2, p_status: d.status, p_note: d.note }));
