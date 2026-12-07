@@ -206,3 +206,20 @@ header{padding:0 3%}
 .store-pin::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,#d98e04 0 6px,#fff 6px 12px)}
 .store-emoji{background:#fff1cf;border:2px solid #e8b44a;border-radius:10px}
 .store-hit .store-emoji{width:40px;height:40px;font-size:22px}
+
+.home-stores{padding:8px 4% 28px;max-width:1440px;margin:0 auto}
+.home-stores .section-top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.exposure{max-width:1000px;margin:0 auto 28px;padding:0 4%}
+.exposure h2{margin:0 0 14px;text-align:center}
+.exposure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.exposure article{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+.exposure p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.exposure .muted-s{text-align:center;margin-top:12px}
+.nearby-stores{margin:14px 0}.nearby-stores h3{margin:0 0 8px}
+
+.store-detail{padding:0}.store-map{height:300px;width:100%;border-radius:18px 18px 0 0;overflow:hidden;background:#dfe8dd}
+.store-detail-body{padding:18px 22px 6px}.store-detail-body h2{margin:8px 0}
+.store-where{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.store-where>div{background:#eef3ec;border-radius:12px;padding:10px 12px}.store-where small{display:block;color:var(--muted)}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;padding:0 18px}
+@media(max-width:720px){.store-map{height:240px}}
