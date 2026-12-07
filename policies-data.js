@@ -1,12 +1,12 @@
 // 条款文字请直接编辑本文件，并同步升级 VERSION 和数据库 app_settings.policy_version（两者必须一致）。
 (function(){
 const VERSION='2026-12-07-v3';
-const operator={name:'K&S International Pty Ltd',abn:'12 126 680 315',email:'support@australiamates.com.au',status:'Operated by K&S International Pty Ltd (ABN 12 126 680 315).'};
+const operator={name:'K&S International Pty Ltd (ACN 167 019 801) as trustee for the Chen Family Trust',abn:'12 126 680 315',email:'support@australiamates.com.au',status:'Operated by K&S International Pty Ltd (ACN 167 019 801) as trustee for the Chen Family Trust (ABN 12 126 680 315).'};
 const policies={
 terms:{zh:{title:'用户条款',text:`最后更新：2026 年 12 月 3 日
 
 1. 我们是谁，服务是什么
-澳塔（Australia Mates，下称“本服务”）由 K&S International Pty Ltd（ABN 12 126 680 315，下称“我们”）运营，面向澳大利亚全境的成年人，提供发布、浏览兴趣活动邀约并申请参加的在线工具。我们不是任何活动的组织方、承办方、场地方、承运方、旅行社或保险人。
+澳塔（Australia Mates，下称“本服务”）由 K&S International Pty Ltd（ACN 167 019 801）作为 Chen Family Trust 的受托人（ABN 12 126 680 315，下称“我们”）运营，面向澳大利亚全境的成年人，提供发布、浏览兴趣活动邀约并申请参加的在线工具。我们不是任何活动的组织方、承办方、场地方、承运方、旅行社或保险人。
 
 2. 资格与账号
 你必须年满 18 岁，年龄为本人声明，平台不核验身份或年龄。请提供真实、准确的信息，每人只使用一个账号，并妥善保管登录方式（邮箱验证码或密码）。你对账号下发生的一切行为负责；发现被盗用请立即联系我们。我们可要求补充信息，并可拒绝或关闭账号。
@@ -48,11 +48,11 @@ terms:{zh:{title:'用户条款',text:`最后更新：2026 年 12 月 3 日
 本条款适用澳大利亚维多利亚州法律，双方接受维多利亚州法院的非排他管辖。
 
 15. 联系我们
-K&S International Pty Ltd（ABN 12 126 680 315）
+K&S International Pty Ltd（ACN 167 019 801）作为 Chen Family Trust 的受托人（ABN 12 126 680 315）
 support@australiamates.com.au`},en:{title:'Terms of use',text:`Last updated: 3 December 2026
 
 1. Who we are and what the Service is
-Australia Mates (the "Service") is operated by K&S International Pty Ltd (ABN 12 126 680 315) ("we", "us"). It gives adults across Australia online tools to publish and discover social and recreational activity invitations and to request to join them. We are not the organiser, host, venue, carrier, tour operator or insurer of any activity.
+Australia Mates (the "Service") is operated by K&S International Pty Ltd (ACN 167 019 801) as trustee for the Chen Family Trust (ABN 12 126 680 315) ("we", "us"). It gives adults across Australia online tools to publish and discover social and recreational activity invitations and to request to join them. We are not the organiser, host, venue, carrier, tour operator or insurer of any activity.
 
 2. Eligibility and accounts
 You must be at least 18. Age is self-declared and is not verified by us. Give accurate information, use one account per person, and keep your sign-in method (emailed code or password) secure. You are responsible for everything done under your account; tell us promptly if you suspect unauthorised use. We may ask for more information and may refuse or close accounts.
@@ -94,12 +94,12 @@ Email complaints to support@australiamates.com.au with your account email and wh
 These terms are governed by the laws of Victoria, Australia, and the parties submit to the non-exclusive jurisdiction of the courts of Victoria.
 
 15. Contact
-K&S International Pty Ltd (ABN 12 126 680 315)
+K&S International Pty Ltd (ACN 167 019 801) as trustee for the Chen Family Trust (ABN 12 126 680 315)
 support@australiamates.com.au`}},
 privacy:{zh:{title:'隐私政策',text:`最后更新：2026 年 12 月 7 日
 
 1. 谁负责你的个人信息
-K&S International Pty Ltd（ABN 12 126 680 315）负责处理你的个人信息，并按澳大利亚《1988 年隐私法》（Privacy Act 1988）及《澳大利亚隐私原则》（APPs）的要求处理。隐私事务联系邮箱：support@australiamates.com.au。
+K&S International Pty Ltd（ACN 167 019 801）作为 Chen Family Trust 的受托人（ABN 12 126 680 315）负责处理你的个人信息，并按澳大利亚《1988 年隐私法》（Privacy Act 1988）及《澳大利亚隐私原则》（APPs）的要求处理。隐私事务联系邮箱：support@australiamates.com.au。
 
 2. 我们收集什么
 • 账号信息：登录邮箱。若你设置密码，密码由认证服务保存为加密形式，我们看不到明文。
@@ -146,7 +146,7 @@ K&S International Pty Ltd（ABN 12 126 680 315）负责处理你的个人信息�
 我们可能更新本政策，重大变更会提示你确认新版本。`},en:{title:'Privacy policy',text:`Last updated: 7 December 2026
 
 1. Who is responsible for your personal information
-K&S International Pty Ltd (ABN 12 126 680 315) handles your personal information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs). Privacy contact: support@australiamates.com.au.
+K&S International Pty Ltd (ACN 167 019 801) as trustee for the Chen Family Trust (ABN 12 126 680 315) handles your personal information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs). Privacy contact: support@australiamates.com.au.
 
 2. What we collect
 • Account: your sign-in email. If you set a password, the authentication service stores it in hashed form; we cannot see it.
