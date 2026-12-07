@@ -70,6 +70,12 @@
       // 本地商家名录:公开接口,不需要登录,只返回已通过审核商家的公开字段
       if (p0 === 'stores' && !post) return data(await sb.rpc('merchant_directory_list'));
 
+      // 访客浏览:已通过的活动,隐藏精确地点、集合说明和发起人
+      if (p0 === 'events' && p1 === 'public' && !post) {
+        const rows = data(await sb.rpc('public_event_list'));
+        return { events: rows.map(e => mapEvent({ ...e, owner_id: null, place: '', meeting_notes: '', location_source: 'sample', gear: '', status: 'approved' }, '', e.joined)) };
+      }
+
       const user = await currentUser();
 
       // ───── 当前用户 ─────
