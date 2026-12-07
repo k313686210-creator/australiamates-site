@@ -299,3 +299,7 @@ header{padding:0 3%}
 .pay-plan.pro .pay-go{background:var(--gold);color:#1a1405}
 .pay-go[aria-disabled=true],.pay-go:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:720px){.pay-plans{grid-template-columns:1fr}.pay-row{grid-template-columns:1fr auto}.pay-row .pay-go{grid-column:1/-1}}
+.pay-consent{display:flex;align-items:center;gap:8px}
+.pay-consent input{margin:0;flex:none}
+.pay-when small{color:#8a6a1f;font-weight:600}
+.pay-plan.pro .pay-when small{color:var(--gold-soft)}
