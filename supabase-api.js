@@ -130,7 +130,9 @@
         return { ok: true };
       }
       if (p0 === 'profile' && post && p1 === 'avatar') {
-        if (d.blob) {
+        if (d.preset) {
+          data(await sb.rpc('set_avatar', { p_path: 'preset:' + String(d.preset) }));
+        } else if (d.blob) {
           const path = user.id + '/' + Date.now() + '.jpg';
           const up = await sb.storage.from('avatars').upload(path, d.blob, { contentType: 'image/jpeg', upsert: false });
           if (up.error) { if (typeof console !== 'undefined') console.error('avatar upload', up.error); throw fail('upload_failed'); }

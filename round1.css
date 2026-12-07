@@ -173,3 +173,11 @@ header{padding:0 3%}
 @media(max-width:1100px){#bizTop,#storesTop{display:none}header nav{gap:14px}}
 @media(max-width:900px){#accountButton{padding:8px 12px;font-size:13px}#publishTop{padding:9px 12px;font-size:13px}}
 @media(max-width:800px){header nav{gap:10px}header nav button,.language{font-size:13px}}
+
+.avatar-preset{display:inline-grid;place-items:center;font-size:20px;line-height:1}
+.avatar-lg.avatar-preset{font-size:38px}
+.preset-grid{display:flex;flex-wrap:wrap;gap:10px}
+.preset-btn{width:46px;height:46px;border-radius:50%;font-size:22px;display:grid;place-items:center;border:2px solid transparent;transition:transform .15s}
+.preset-btn:hover{transform:scale(1.08)}
+.preset-btn.active{border-color:var(--gold);box-shadow:0 0 0 2px #fff inset}
+#profile{font-size:16px}
