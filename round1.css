@@ -223,3 +223,17 @@ header{padding:0 3%}
 .store-where>div{background:#eef3ec;border-radius:12px;padding:10px 12px}.store-where small{display:block;color:var(--muted)}
 .link-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;padding:0 18px}
 @media(max-width:720px){.store-map{height:240px}}
+
+.locate-ctl{margin-bottom:10px!important}
+.locate-ctl a{display:flex!important;align-items:center;justify-content:center;width:34px;height:34px;background:#fff}
+.locate-ctl a.busy svg{animation:am-pulse 1s infinite}
+@keyframes am-pulse{50%{opacity:.35}}
+
+.ev-map{height:240px;border-radius:14px;margin:14px 0 0}
+.ev-map-wrap{margin:6px 0 14px}
+.map-wrap{position:relative}
+.map-legend{position:absolute;left:12px;bottom:12px;z-index:500;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center}
+.map-legend .lg{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
+.lg-ev{background:#163e31;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.lg-st{background:#fff7e0;border:2px solid #d98e04;border-radius:3px}
+.lg-me{background:#2a7fff;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #2a7fff}

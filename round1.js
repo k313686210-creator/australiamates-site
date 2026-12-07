@@ -29,6 +29,7 @@ function inDate(e){
 const prevFiltered=filtered;
 filtered=function(){
  const list=[...new Map([...prevFiltered(),...sampleList()].map(e=>[e.id,e])).values()].filter(e=>!window.AM_isPast(e)&&inDate(e)&&(!F.open||e.capacity-e.joined>0));
+ if(F.sort==='near'&&SS.pos)list.sort((a,b)=>hav(SS.pos.lat,SS.pos.lng,a.lat,a.lng)-hav(SS.pos.lat,SS.pos.lng,b.lat,b.lng));
  if(F.sort==='spots')list.sort((a,b)=>(b.capacity-b.joined)-(a.capacity-a.joined)||(a.date+a.time).localeCompare(b.date+b.time));
  return list};
 
@@ -84,7 +85,7 @@ card=function(e,row=false){
  const spots=left<=0?`<strong class="spots-full">${tr('已满','Full')}</strong>`:`<span class="${left<=2?'spots-low':''}">${tr('还剩 '+left+' 个名额',left+' places left')}</span>`;
  const cost=e.cost?`<strong>${t(e.cost==='aa'?'aa':'free')}</strong>`:`<span class="muted-s">${tr('费用见详情','Cost: see details')}</span>`;
  const saveBtn=e.sample?'':`<button class="save ${saved?'saved':''}" data-save="${esc(e.id)}" aria-label="${saved?t('saved'):t('save')}">${saved?'♥':'♡'}</button>`;
- return `<article class="${row?'event-row':'event-card'}" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(loc(e.title))}">${row?`<img src="${img}" alt="" loading="lazy">`:`<div class="card-image"><img src="${img}" alt="" loading="lazy">${saveBtn}${tag}</div>`}<div class="${row?'':'card-info'}"><div class="event-date">${dateText(e)}</div><h3 class="event-title">${esc(loc(e.title))}</h3><div class="event-place">⌖ ${esc(cityName(e.city))} · ${esc(e.place)}</div><div class="event-host">${tr('发起人','Host')} ${esc(e.host||'')}</div>${row?tag:''}<div class="card-bottom"><span>${spots}</span>${row?saveBtn:cost}</div></div></article>`};
+ return `<article class="${row?'event-row':'event-card'}" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(loc(e.title))}">${row?`<img src="${img}" alt="" loading="lazy">`:`<div class="card-image"><img src="${img}" alt="" loading="lazy">${saveBtn}${tag}</div>`}<div class="${row?'':'card-info'}"><div class="event-date">${dateText(e)}</div><h3 class="event-title">${esc(loc(e.title))}</h3><div class="event-place">⌖ ${esc(cityName(e.city))} · ${esc(e.place)}${SS.pos&&e.lat!=null?` · <strong class="store-dist">${tr('距你 ','')}${kmText(hav(SS.pos.lat,SS.pos.lng,e.lat,e.lng))}${tr('',' away')}</strong>`:''}</div><div class="event-host">${tr('发起人','Host')} ${esc(e.host||'')}</div>${row?tag:''}<div class="card-bottom"><span>${spots}</span>${row?saveBtn:cost}</div></div></article>`};
 
 /* ---------- 首页 ---------- */
 function setView(v){view=v;try{sessionStorage.setItem('am-view',v)}catch{}
@@ -95,7 +96,7 @@ renderDiscover=function(){
  $('#app').innerHTML=`<section class="hero hero-compact"><div class="hero-copy"><h1>${tr('发现全澳活动，<br>找到一起参加的人','Discover activities across Australia,<br>and people to join you')}</h1><p>${tr('徒步、咖啡、桌游、骑行……选一座城市，看看接下来有什么。','Hikes, coffee, board games, rides… pick a city and see what is coming up.')}</p><form class="hero-search" id="heroSearch" role="search"><div class="select-wrap"><select id="cityFilter" aria-label="${t('city')}">${cityOptions(city,true)}</select></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" enterkeyhint="search" placeholder="${t('search')}" value="${esc(query)}" aria-label="${t('search')}"></label><button class="primary" type="submit">${tr('发现活动','Discover')}</button></form></div><div class="hero-photo" role="img" aria-label="Twelve Apostles at sunset, Great Ocean Road"><span class="photo-pill">${tr('氛围照片，非活动实拍','Mood photo, not from an activity')} · ${t('heroTag')}</span></div></section>
 <section class="explore" id="explore"><div class="section-top"><div><h2>${tr('近期活动','Coming up')}</h2><p>${tr('按开始时间排列，已结束的不显示。','Sorted by start time. Finished activities are hidden.')}</p></div><div class="view-switch"><button id="listView" class="${view==='list'?'selected':''}">☷ ${t('list')}</button><button id="mapView" class="${view==='map'?'selected':''}">◫ ${t('map')}</button></div></div>
 <div class="categories" role="group" aria-label="${tr('兴趣分类','Interests')}"><button class="chip ${category==='all'?'active':''}" data-cat="all">✳ ${t('all')}</button>${cats.map(c=>`<button class="chip ${category===c[0]?'active':''}" data-cat="${c[0]}">${c[1]} ${catName(c[0])}</button>`).join('')}</div>
-<div class="filter-row" role="group" aria-label="${tr('日期与名额','Date and places')}">${dateChips.map(([k,v])=>`<button class="chip" data-date="${k}">${v}</button>`).join('')}<input type="date" id="customDate" hidden aria-label="${tr('选择日期','Choose a date')}"><button class="chip" id="openOnly" aria-pressed="false">${tr('仅看有名额','Places left only')}</button><label class="sort-wrap"><span>${tr('排序','Sort')}</span><select id="sortBy"><option value="soon">${tr('最近开始','Soonest')}</option><option value="spots">${tr('名额最多','Most places')}</option></select></label></div>
+<div class="filter-row" role="group" aria-label="${tr('日期与名额','Date and places')}">${dateChips.map(([k,v])=>`<button class="chip" data-date="${k}">${v}</button>`).join('')}<input type="date" id="customDate" hidden aria-label="${tr('选择日期','Choose a date')}"><button class="chip" id="openOnly" aria-pressed="false">${tr('仅看有名额','Places left only')}</button><label class="sort-wrap"><span>${tr('排序','Sort')}</span><select id="sortBy"><option value="soon">${tr('最近开始','Soonest')}</option><option value="spots">${tr('名额最多','Most places')}</option><option value="near">${tr('离我最近','Nearest to me')}</option></select></label></div>
 <div class="active-filters" id="activeFilters" aria-live="polite"></div>
 <div class="results-head"><span><strong id="resultCount"></strong> ${t('count')}</span></div><div id="results"></div></section>
 <section class="merchant-banner host-banner"><div><h3>${tr('发起一场活动','Host an activity')}</h3><p>${tr('想去的地方、想做的事，写下来。审核通过后展示给全澳的人。','Write down where you want to go and what you want to do. It is shown to people across Australia after review.')}</p></div><button class="primary" id="hostBanner">${tr('发布活动','Host an activity')}</button></section>
@@ -107,7 +108,7 @@ renderDiscover=function(){
  document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{F.date=b.dataset.date;if(F.date!=='custom')F.custom='';syncControls();updateResults();if(F.date==='custom')$('#customDate').focus()});
  $('#customDate').onchange=e=>{F.custom=e.target.value;syncControls();updateResults()};
  $('#openOnly').onclick=()=>{F.open=!F.open;syncControls();updateResults()};
- $('#sortBy').onchange=e=>{F.sort=e.target.value;syncControls();updateResults()};
+ $('#sortBy').onchange=e=>{F.sort=e.target.value;syncControls();updateResults();if(F.sort==='near'&&!SS.pos){if(!navigator.geolocation){toast(tr('这个浏览器不支持定位。','This browser does not support location.'));return}navigator.geolocation.getCurrentPosition(g=>{SS.pos={lat:g.coords.latitude,lng:g.coords.longitude};SS.state='ok';updateResults()},()=>{F.sort='soon';syncControls();updateResults();toast(tr('没有获取到位置，请在浏览器里允许定位。','Could not get your location. Allow location access in your browser.'))},{timeout:9000,maximumAge:300000})}};
  $('#listView').onclick=()=>setView('list');$('#mapView').onclick=()=>setView('map');
  $('#hostBanner').onclick=()=>publish();
  syncControls();updateResults()};
@@ -122,6 +123,7 @@ function enhance(id){
  const items=[...document.querySelectorAll('#modalContent .detail-item')],left=e.capacity-e.joined;
  if(items[2])items[2].innerHTML=`<small>${tr('名额','Places')}</small>${left>0?tr('还剩 '+left+' 个',left+' left'):tr('已满','Full')}<br><small>${tr(e.joined+'/'+e.capacity+' 人已确认（含发起人）',e.joined+'/'+e.capacity+' confirmed, incl. host')}</small>`;
  if(items[3]&&!e.cost)items[3].innerHTML=`<small>${tr('费用','Cost')}</small>${tr('平台不收费','No platform fee')}<br><small>${tr('活动本身的费用、收款人和退款安排，以发起人在下方说明为准；本站不处理付款。','Any activity cost, payee and refund terms are set by the host below. We do not process payments.')}</small>`;
+ try{eventMap(e)}catch(err){console.error(err)}
  const join=$('#detailJoin');
  if(e.sample&&join){join.disabled=true;join.textContent=tr('示例活动，不能报名','Sample activity – no sign-up');const n=document.querySelector('#modalContent .notice');if(n)n.insertAdjacentHTML('beforebegin',`<p class="notice sample-note">${tr('这是一场示例活动，用来展示活动发布后的样子，发起人和人数都是虚构的，不能报名。真实活动由会员发起、审核通过后才会显示。','This is a sample activity showing how a listing looks. The host and numbers are fictional and you cannot join. Real activities appear once members publish them and they are approved.')}</p>`)}
  if(join&&left<=0&&!join.disabled){join.disabled=true;join.textContent=tr('已满','Full')}
@@ -227,7 +229,7 @@ updateResults=function(){prevUpdateResults2();
  loadStores().then(()=>homeStores())};
 let silentTried=false;
 function silentLocate(){if(silentTried||SS.pos||!navigator.geolocation||!navigator.permissions)return;silentTried=true;
- navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')navigator.geolocation.getCurrentPosition(g=>{SS.pos={lat:g.coords.latitude,lng:g.coords.longitude};SS.state='ok';if(page==='discover')homeStrip()},()=>{},{timeout:6000,maximumAge:300000})}).catch(()=>{})}
+ navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')navigator.geolocation.getCurrentPosition(g=>{SS.pos={lat:g.coords.latitude,lng:g.coords.longitude};SS.state='ok';if(page==='discover'){homeStrip();updateResults()}},()=>{},{timeout:6000,maximumAge:300000})}).catch(()=>{})}
 function homeStrip(){
  if(page!=='discover')return;
  let sec=$('#homeStores');
@@ -252,8 +254,10 @@ function homeStores(){
   r.insertAdjacentHTML('afterbegin',`<section class="store-hits"><h3>${tr('本地商家','Local businesses')} · ${hits.length}</h3><div class="store-hit-list">${rows}</div>${hits.length>4?`<button type="button" class="outline" id="moreStores">${tr('查看全部 '+hits.length+' 家','See all '+hits.length)}</button>`:''}</section>`);
   r.querySelectorAll('.store-hit').forEach(b=>b.onclick=()=>storeDetail(b.dataset.sid));
   const more=$('#moreStores');if(more)more.onclick=()=>{SS.q=q;navigate('stores')}}
+
+ if(view==='map'&&map&&window.L&&!map._hasLocate){addLocateControl(map,()=>{homeStrip()});if(SS.pos)showMyDot(map,SS.pos)}
  if(view==='map'&&map&&window.L){
-  hits.forEach(s=>{const node=document.createElement('div');node.innerHTML=`<strong>${esc(s.name)}</strong>${s.sample?' ('+tr('示例','sample')+')':''}<br>${esc(loc(s.type))}<br>${esc(loc(s.address))}<br>`;const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=tr('查看位置和距离','See location and distance');b.onclick=()=>storeDetail(s.id);node.appendChild(b);
+  allStores().filter(s=>(city==='all'||s.city===city)&&storeMatch(s,q)).forEach(s=>{const node=document.createElement('div');node.innerHTML=`<strong>${esc(s.name)}</strong>${s.sample?' ('+tr('示例','sample')+')':''}<br>${esc(loc(s.type))}<br>${esc(loc(s.address))}<br>`;const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=tr('查看位置和距离','See location and distance');b.onclick=()=>storeDetail(s.id);node.appendChild(b);
    L.marker([s.lat,s.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="store-pin">${s.emoji}</div>`,iconSize:[36,36],iconAnchor:[18,18]})}).addTo(map).bindPopup(node)})}}
 
 
@@ -303,19 +307,67 @@ function drawStores(){
  if(SS.view!=='map')return;
  if(!window.L){$('#map').innerHTML=`<div class="map-fallback">${t('mapFailed')}</div>`;return}
  const c0=ref||{lat:-27,lng:134};
- map=L.map('map',{scrollWheelZoom:true,zoomControl:false}).setView([c0.lat,c0.lng],ref?12:4);L.control.zoom({position:'bottomright'}).addTo(map);
+ map=L.map('map',{scrollWheelZoom:true,zoomControl:false}).setView([c0.lat,c0.lng],ref?12:4);L.control.zoom({position:'bottomright'}).addTo(map);addLocateControl(map,()=>{drawStores();if(map&&SS.pos)map.setView([SS.pos.lat,SS.pos.lng],14)});
  const st=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
  L.control.layers({'地图 / Map':st,'卫星 / Satellite':sat},null,{position:'topright',collapsed:false}).addTo(map);
  const ms={};const pts=[];
  list.forEach(s=>{const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="store-pin">${s.emoji}</div>`,iconSize:[36,36],iconAnchor:[18,18]})}).addTo(map).bindPopup(`<strong>${esc(s.name)}</strong><br>${esc(loc(s.type))}<br>${esc(loc(s.address))}${s.km!=null?'<br>'+kmText(s.km):''}`);m.on('click',()=>{});ms[s.id]=m;pts.push([s.lat,s.lng])});
- if(SS.pos){L.circleMarker([SS.pos.lat,SS.pos.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2a7fff',fillOpacity:1}).addTo(map).bindPopup(tr('你的位置','You are here'));pts.push([SS.pos.lat,SS.pos.lng])}
+ if(SS.pos){showMyDot(map,SS.pos);pts.push([SS.pos.lat,SS.pos.lng])}
+ all().filter(e=>e.lat!=null&&e.status==='approved'&&!window.AM_isPast(e)&&(SS.city==='all'||e.city===SS.city)).forEach(e=>{
+  const node=document.createElement('div');node.innerHTML=`<strong>${esc(loc(e.title))}</strong>${e.sample?' ('+tr('示例','sample')+')':''}<br>${esc(cityName(e.city))} · ${esc(dateText(e))}<br>`;const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=t('details');b.onclick=()=>details(e.id);node.appendChild(b);
+  L.marker([e.lat,e.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="pin ${e.business?'ad':''}"><span>${icon(e.cat)}</span></div>`,iconSize:[40,40],iconAnchor:[20,40]})}).addTo(map).bindPopup(node)});
+ $('.map-wrap')?.insertAdjacentHTML('beforeend',`<div class="map-legend"><span class="lg lg-ev"></span>${tr('活动','Activity')} <span class="lg lg-st"></span>${tr('商家','Business')} <span class="lg lg-me"></span>${tr('你的位置','You')}</div>`);
  if(pts.length>1){const near=pts.slice(0,Math.min(pts.length,6));map.fitBounds(near,{padding:[40,40],maxZoom:14})}
  box.querySelectorAll('.store-item').forEach(el=>el.onmouseenter=()=>{const m=ms[el.dataset.storeId];if(m)m.openPopup()})}
 function locateMe(){
  if(!navigator.geolocation){SS.state='denied';drawStores();return}
  SS.state='asking';drawStores();
  navigator.geolocation.getCurrentPosition(p=>{SS.pos={lat:p.coords.latitude,lng:p.coords.longitude};SS.state='ok';SS.city='all';const sel=$('#storeCity');if(sel)sel.value='all';drawStores()},()=>{SS.state='denied';drawStores()},{enableHighAccuracy:false,timeout:9000,maximumAge:300000})}
+
+
+/* ---------- 地图“定位到我的位置”按钮（和谷歌地图一样，在缩放按钮上方） ---------- */
+function showMyDot(m,pos,acc){
+ if(!m||!window.L)return;if(m._myLayer){m.removeLayer(m._myLayer);m._myLayer=null}
+ const g=L.layerGroup();if(acc&&acc<5000)g.addLayer(L.circle([pos.lat,pos.lng],{radius:acc,color:'#2a7fff',weight:1,fillColor:'#2a7fff',fillOpacity:.12}));
+ g.addLayer(L.circleMarker([pos.lat,pos.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2a7fff',fillOpacity:1}).bindTooltip(tr('你的位置','You are here')));
+ g.addTo(m);m._myLayer=g}
+function addLocateControl(m,after){
+ if(!window.L||!m||m._hasLocate)return;m._hasLocate=true;
+ const C=L.Control.extend({options:{position:'bottomright'},onAdd(){
+  const d=L.DomUtil.create('div','leaflet-bar locate-ctl'),a=L.DomUtil.create('a','',d);
+  a.href='#';a.setAttribute('role','button');a.title=tr('定位到我的位置','Show my location');a.setAttribute('aria-label',a.title);
+  a.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#2a7fff"/><circle cx="12" cy="12" r="8" fill="none" stroke="#2a7fff" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#2a7fff" stroke-width="2"/></svg>';
+  L.DomEvent.disableClickPropagation(d);
+  a.onclick=ev=>{ev.preventDefault();
+   if(!navigator.geolocation){toast(tr('这个浏览器不支持定位。','This browser does not support location.'));return}
+   a.classList.add('busy');
+   navigator.geolocation.getCurrentPosition(g=>{a.classList.remove('busy');const pos={lat:g.coords.latitude,lng:g.coords.longitude};SS.pos=pos;SS.state='ok';showMyDot(m,pos,g.coords.accuracy);m.setView([pos.lat,pos.lng],Math.max(m.getZoom(),15));if(after)after(pos)},()=>{a.classList.remove('busy');toast(tr('没有获取到位置，请在浏览器里允许定位。','Could not get your location. Allow location access in your browser.'))},{timeout:9000,maximumAge:60000})};
+  return d}});
+ new C().addTo(m)}
+
+
+/* ---------- 活动详情：地图上显示活动位置和你的位置 ---------- */
+let evMapObj=null;
+$('#modal').addEventListener('close',()=>{if(evMapObj){evMapObj.remove();evMapObj=null}});
+function eventMap(e){
+ const grid=document.querySelector('#modalContent .detail-grid');if(!grid||e.lat==null||document.querySelector('#evMap'))return;
+ const pos=SS.pos,km=pos?hav(pos.lat,pos.lng,e.lat,e.lng):null;
+ grid.insertAdjacentHTML('afterend',`<div class="ev-map-wrap"><div id="evMap" class="store-map ev-map"></div><div class="store-where"><div><small>${tr('你的位置','Your location')}</small><strong>${pos?tr('已定位（蓝点）','Located (blue dot)'):tr('点地图右下角的定位按钮','Tap the locate button on the map')}</strong></div><div><small>${tr('到集合点直线距离','Straight-line distance to meeting point')}</small><strong>${km!=null?kmText(km):'—'}</strong></div></div></div>`);
+ setTimeout(()=>{
+  if(evMapObj){evMapObj.remove();evMapObj=null}
+  const el=$('#evMap');if(!el)return;
+  if(!window.L){el.innerHTML=`<div class="map-fallback">${t('mapFailed')}</div>`;return}
+  const m=evMapObj=L.map('evMap',{scrollWheelZoom:true,zoomControl:false}).setView([e.lat,e.lng],15);L.control.zoom({position:'bottomright'}).addTo(m);
+  addLocateControl(m,()=>{const q=document.querySelector('#evMap');const idd=e.id;details(idd)});
+  const st=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(m);
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
+  L.control.layers({'地图 / Map':st,'卫星 / Satellite':sat},null,{position:'topright',collapsed:true}).addTo(m);
+  L.marker([e.lat,e.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="pin ${e.business?'ad':''}"><span>${icon(e.cat)}</span></div>`,iconSize:[40,40],iconAnchor:[20,40]})}).addTo(m).bindTooltip(tr('活动集合点（示意）','Meeting point (approx.)'),{direction:'top',offset:[0,-36]});
+  const near=(e.sample?allStores():realStores()).map(x=>({...x,km:hav(e.lat,e.lng,x.lat,x.lng)})).filter(x=>x.km<=5);
+  near.forEach(x=>L.marker([x.lat,x.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="store-pin">${x.emoji}</div>`,iconSize:[38,38],iconAnchor:[19,19]})}).addTo(m).bindTooltip(x.name));
+  if(pos){showMyDot(m,pos);L.polyline([[pos.lat,pos.lng],[e.lat,e.lng]],{color:'#2a7fff',weight:3,dashArray:'6 8'}).addTo(m);m.fitBounds([[pos.lat,pos.lng],[e.lat,e.lng]],{padding:[50,50],maxZoom:16})}
+  m.invalidateSize()},150)}
 
 /* ---------- 商家详情：你的位置 + 商家位置 ---------- */
 let storeMapObj=null;
@@ -331,7 +383,7 @@ function storeDetail(id){
  setTimeout(()=>{
   if(storeMapObj){storeMapObj.remove();storeMapObj=null}
   if(!window.L||!$('#storeMap')){const m=$('#storeMap');if(m)m.innerHTML=`<div class="map-fallback">${t('mapFailed')}</div>`;return}
-  storeMapObj=L.map('storeMap',{scrollWheelZoom:true,zoomControl:false}).setView([s.lat,s.lng],15);L.control.zoom({position:'bottomright'}).addTo(storeMapObj);
+  storeMapObj=L.map('storeMap',{scrollWheelZoom:true,zoomControl:false}).setView([s.lat,s.lng],15);L.control.zoom({position:'bottomright'}).addTo(storeMapObj);addLocateControl(storeMapObj,()=>storeDetail(id));
   const st=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(storeMapObj);
   const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
   L.control.layers({'地图 / Map':st,'卫星 / Satellite':sat},null,{position:'topright',collapsed:true}).addTo(storeMapObj);
