@@ -275,3 +275,27 @@ header{padding:0 3%}
 .stats-bar{height:8px;border-radius:99px;background:#e4e9e2;margin:12px 0 4px;overflow:hidden}.stats-bar i{display:block;height:100%;background:#2f7d5b}
 
 .founding{margin:14px 0;padding:14px;border:1px solid #e0c36a;border-radius:12px;background:#fffaf0}.founding ul{margin:8px 0 8px 18px}
+
+/* merchant pay panel — two plans side by side */
+.pay-box{margin:18px 0;padding:22px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.pay-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px}
+.pay-head>strong{font-family:var(--serif);font-size:20px;letter-spacing:.02em}
+.pay-chip{background:var(--gold-soft);color:#5a4514;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.pay-hint{color:var(--muted);font-size:13px}
+.pay-consent{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 18px}
+.pay-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pay-plan{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--paper)}
+.pay-plan h4{margin:0 0 6px;font-family:var(--serif);font-size:22px;letter-spacing:.04em}
+.pay-plan.pro{background:var(--ink);border-color:var(--ink);color:#eef2ec}
+.pay-plan.pro h4{color:var(--gold-soft)}
+.pay-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #0b24201f}
+.pay-plan.pro .pay-row{border-top-color:#ffffff22}
+.pay-row:first-of-type{border-top:0}
+.pay-when b{display:block;font-size:16px}
+.pay-when small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.pay-plan.pro .pay-when small{color:#b8c7bf}
+.pay-price{font-family:var(--serif);font-size:24px;font-weight:700;white-space:nowrap}
+.pay-go{display:inline-flex;align-items:center;justify-content:center;min-width:92px;padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;border:0;white-space:nowrap}
+.pay-plan.pro .pay-go{background:var(--gold);color:#1a1405}
+.pay-go[aria-disabled=true],.pay-go:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:720px){.pay-plans{grid-template-columns:1fr}.pay-row{grid-template-columns:1fr auto}.pay-row .pay-go{grid-column:1/-1}}
