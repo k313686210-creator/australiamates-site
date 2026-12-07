@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://australiamates.com.au/sitemap.xml
