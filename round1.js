@@ -153,7 +153,7 @@ nav=function(){
   const b=document.createElement('button');b.textContent=label;b.dataset.page=p;b.className=page===p?'active':'';b.onclick=()=>navigate(p);top.append(b)});
  if(admin)top.append(admin);
  $('#publishTop').textContent='+ '+tr('发布活动','Host an activity');
- {let b=$('#bizTop');if(!b){b=document.createElement('button');b.id='bizTop';b.className='language';b.type='button';b.onclick=()=>navigate('business');$('.header-actions').prepend(b)}b.textContent=tr('商家入驻','For businesses');b.classList.toggle('active',page==='business')}
+ {let b=$('#bizTop');if(!b){b=document.createElement('button');b.id='bizTop';b.className='language';b.type='button';b.onclick=()=>navigate('business');$('.header-actions').append(b)}b.textContent=tr('商家入驻','For businesses');b.classList.toggle('active',page==='business')}
  tabbar();footer()};
 
 function tabbar(){
