@@ -194,3 +194,15 @@ header{padding:0 3%}
 .store-body{min-width:0;flex:1}.store-body h3{margin:6px 0 4px}.store-body p{margin:6px 0;color:var(--muted)}
 .store-dist{color:var(--green)}
 .store-pin{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+.store-q{min-width:240px;flex:1;max-width:360px}
+.store-hits{margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.store-hits h3{margin:0 0 10px}
+.store-hit-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:10px}
+.store-hit{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:#f8faf7;padding:10px;cursor:pointer;font:inherit;color:inherit}
+.store-hit small{color:var(--muted)}
+/* 商家图钉：琥珀色方形店铺牌 + 条纹遮阳篷，和深绿色水滴形的活动图钉区分开 */
+.store-pin{position:relative;width:38px;height:38px;border-radius:8px;background:#fff7e0;border:3px solid #d98e04;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:17px;box-shadow:0 3px 8px rgba(0,0,0,.3);overflow:hidden}
+.store-pin::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,#d98e04 0 6px,#fff 6px 12px)}
+.store-emoji{background:#fff1cf;border:2px solid #e8b44a;border-radius:10px}
+.store-hit .store-emoji{width:40px;height:40px;font-size:22px}

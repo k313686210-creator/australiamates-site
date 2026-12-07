@@ -216,7 +216,22 @@ all=function(){return [...prevAll(),...SAMPLES.filter(s=>!prevAll().some(x=>x.id
 const prevJoinForm=joinForm;joinForm=function(id){if(String(id).startsWith('sample-')){toast(tr('这是示例活动，不能报名。','This is a sample activity; you cannot join it.'));return}return prevJoinForm(id)};
 const prevToggleSave=toggleSave;toggleSave=function(id){if(String(id).startsWith('sample-')){toast(tr('示例活动不能收藏。','Sample activities cannot be saved.'));return}return prevToggleSave(id)};
 const prevUpdateResults2=updateResults;
-updateResults=function(){prevUpdateResults2();const r=$('#results');if(r&&r.querySelector('.sample-tag')&&!r.querySelector('.sample-banner'))r.insertAdjacentHTML('afterbegin',`<p class="notice sample-banner">${tr('带“示例活动”标记的是用来展示效果的虚构活动，不能报名。真实活动由会员发起、审核通过后显示在这里。','Activities marked “Sample” are fictional and show how listings look; you cannot join them. Real activities appear here once members publish them and they are approved.')}</p>`)};
+updateResults=function(){prevUpdateResults2();
+ const r=$('#results');if(r&&r.querySelector('.sample-tag')&&!r.querySelector('.sample-banner'))r.insertAdjacentHTML('afterbegin',`<p class="notice sample-banner">${tr('带“示例活动”标记的是用来展示效果的虚构活动，不能报名。真实活动由会员发起、审核通过后显示在这里。','Activities marked “Sample” are fictional and show how listings look; you cannot join them. Real activities appear here once members publish them and they are approved.')}</p>`);
+ loadStores().then(()=>homeStores())};
+function homeStores(){
+ const r=$('#results');if(!r||page!=='discover')return;
+ const q=query.trim();
+ const hits=allStores().filter(s=>(city==='all'||s.city===city)&&storeMatch(s,q));
+ r.querySelector('.store-hits')?.remove();
+ if(q&&hits.length){
+  const rows=hits.slice(0,4).map(s=>`<button type="button" class="store-hit" data-sid="${esc(s.id)}"><span class="store-emoji">${s.emoji}</span><span><strong>${esc(s.name)}</strong>${s.sample?` <em class="small-tag sample-tag">${tr('示例商家','Sample')}</em>`:''}<br><small>${esc(loc(s.type))} · ${esc(cityName(s.city))} · ${esc(loc(s.address))}</small></span></button>`).join('');
+  r.insertAdjacentHTML('afterbegin',`<section class="store-hits"><h3>${tr('本地商家','Local businesses')} · ${hits.length}</h3><div class="store-hit-list">${rows}</div>${hits.length>4?`<button type="button" class="outline" id="moreStores">${tr('查看全部 '+hits.length+' 家','See all '+hits.length)}</button>`:''}</section>`);
+  r.querySelectorAll('.store-hit').forEach(b=>b.onclick=()=>{SS.q=q;navigate('stores')});
+  const more=$('#moreStores');if(more)more.onclick=()=>{SS.q=q;navigate('stores')}}
+ if(view==='map'&&map&&window.L){
+  hits.forEach(s=>{const node=document.createElement('div');node.innerHTML=`<strong>${esc(s.name)}</strong>${s.sample?' ('+tr('示例','sample')+')':''}<br>${esc(loc(s.type))}<br>${esc(loc(s.address))}<br>`;const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=tr('在本地商家页查看','View in Local businesses');b.onclick=()=>{SS.q=s.name;navigate('stores')};node.appendChild(b);
+   L.marker([s.lat,s.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="store-pin">${s.emoji}</div>`,iconSize:[36,36],iconAnchor:[18,18]})}).addTo(map).bindPopup(node)})}}
 
 
 /* ---------- 本地商家：按位置排序的列表 / 地图 ---------- */
@@ -232,12 +247,15 @@ const STORE_SAMPLES=[
  ['Botanic Dinner Club','adl','餐厅','Restaurant','🍽',-34.9170,138.6100,'Botanic Garden 附近','Near the Botanic Garden','AA 制小组聚餐的餐厅。','A restaurant for split-the-bill group dinners.'],
  ['Rundle Board Games','adl','桌游吧','Board-game bar','🎲',-34.9230,138.6030,'Rundle Mall 附近','Near Rundle Mall','市中心桌游吧。','A city-centre board-game bar.']
 ].map((d,i)=>({id:'sample-store-'+i,sample:true,name:d[0],city:d[1],type:{zh:d[2],en:d[3]},emoji:d[4],lat:d[5],lng:d[6],address:{zh:d[7],en:d[8]},desc:{zh:d[9],en:d[10]}}));
-const SS={pos:null,state:'idle',city:'all',view:'list',real:[]};
+const SS={pos:null,state:'idle',city:'all',view:'list',real:[],q:'',loaded:false};
+const realStores=()=>SS.real.map(r=>({id:r.id,sample:false,name:r.name,city:r.city,type:{zh:r.type,en:r.type},emoji:'🏪',lat:r.lat,lng:r.lng,address:{zh:r.address,en:r.address},desc:null}));
+const allStores=()=>{const r=realStores();return r.length<8?r.concat(STORE_SAMPLES):r};
+const storeMatch=(s,q)=>{q=(q||'').trim().toLowerCase();return !q||[s.name,loc(s.type),loc(s.address),cityName(s.city)].join(' ').toLowerCase().includes(q)};
+function loadStores(){if(SS.loaded||!window.AM_stores)return Promise.resolve();SS.loaded=true;return window.AM_stores().then(r=>{SS.real=Array.isArray(r)?r:[]}).catch(()=>{SS.loaded=false})}
 const hav=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),x=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const kmText=k=>k<1?Math.round(k*1000)+' m':(k<10?k.toFixed(1):Math.round(k))+' km';
 function storeList(){
- const real=SS.real.map(r=>({id:r.id,sample:false,name:r.name,city:r.city,type:{zh:r.type,en:r.type},emoji:'🏪',lat:r.lat,lng:r.lng,address:{zh:r.address,en:r.address},desc:null}));
- let list=[...real];if(real.length<8)list=list.concat(STORE_SAMPLES);
+ let list=allStores().filter(s=>storeMatch(s,SS.q));
  if(SS.city!=='all')list=list.filter(s=>s.city===SS.city);
  const ref=SS.pos||(SS.city!=='all'&&cities[SS.city]?{lat:cities[SS.city].lat,lng:cities[SS.city].lng}:null);
  list.forEach(s=>s.km=ref?hav(ref.lat,ref.lng,s.lat,s.lng):null);
@@ -275,15 +293,16 @@ function locateMe(){
  SS.state='asking';drawStores();
  navigator.geolocation.getCurrentPosition(p=>{SS.pos={lat:p.coords.latitude,lng:p.coords.longitude};SS.state='ok';SS.city='all';const sel=$('#storeCity');if(sel)sel.value='all';drawStores()},()=>{SS.state='denied';drawStores()},{enableHighAccuracy:false,timeout:9000,maximumAge:300000})}
 renderStores=function(){
- $('#app').innerHTML=`<section class="subpage stores-page"><h1>${tr('本地商家','Local businesses')}</h1><p id="storeNote" class="muted-s"></p><div class="filter-row"><button class="chip" id="useLoc">📍 ${tr('使用我的位置','Use my location')}</button><select id="storeCity" aria-label="${tr('城市','City')}"><option value="all">${tr('全部城市','All cities')}</option>${Object.keys(cities).map(c=>`<option value="${c}">${cityName(c)}</option>`).join('')}</select><span class="view-switch"><button id="sList" class="${SS.view==='list'?'selected':''}">${tr('列表','List')}</button><button id="sMap" class="${SS.view==='map'?'selected':''}">${tr('地图','Map')}</button></span><button class="outline" id="storeApply">${t('applyMerchant')}</button></div><div id="storeResults"></div></section>`;
+ $('#app').innerHTML=`<section class="subpage stores-page"><h1>${tr('本地商家','Local businesses')}</h1><p id="storeNote" class="muted-s"></p><div class="filter-row"><button class="chip" id="useLoc">📍 ${tr('使用我的位置','Use my location')}</button><input type="search" id="storeQ" class="store-q" placeholder="${tr('搜索商家名称、类型或地址','Search business name, type or address')}" value="${esc(SS.q)}"><select id="storeCity" aria-label="${tr('城市','City')}"><option value="all">${tr('全部城市','All cities')}</option>${Object.keys(cities).map(c=>`<option value="${c}">${cityName(c)}</option>`).join('')}</select><span class="view-switch"><button id="sList" class="${SS.view==='list'?'selected':''}">${tr('列表','List')}</button><button id="sMap" class="${SS.view==='map'?'selected':''}">${tr('地图','Map')}</button></span><button class="outline" id="storeApply">${t('applyMerchant')}</button></div><div id="storeResults"></div></section>`;
  $('#storeCity').value=SS.city;
  $('#storeCity').onchange=e=>{SS.city=e.target.value;if(SS.city!=='all')SS.pos=SS.pos;drawStores()};
+ $('#storeQ').oninput=e=>{SS.q=e.target.value;drawStores()};
  $('#useLoc').onclick=locateMe;
  $('#sList').onclick=()=>{SS.view='list';$('#sList').classList.add('selected');$('#sMap').classList.remove('selected');drawStores()};
  $('#sMap').onclick=()=>{SS.view='map';$('#sMap').classList.add('selected');$('#sList').classList.remove('selected');drawStores()};
  $('#storeApply').onclick=()=>merchantForm('basic');
  drawStores();
- if(window.AM_stores)window.AM_stores().then(r=>{SS.real=Array.isArray(r)?r:[];if($('#storeResults'))drawStores()}).catch(()=>{});
+ loadStores().then(()=>{if($('#storeResults'))drawStores()});
  if(!SS.pos&&SS.state==='idle')locateMe()};
 
 render();
