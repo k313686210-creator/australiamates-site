@@ -153,7 +153,8 @@ nav=function(){
   const b=document.createElement('button');b.textContent=label;b.dataset.page=p;b.className=page===p?'active':'';b.onclick=()=>navigate(p);top.append(b)});
  if(admin)top.append(admin);
  $('#publishTop').textContent='+ '+tr('发布活动','Host an activity');
- {let b=$('#bizTop');if(!b){b=document.createElement('button');b.id='bizTop';b.className='language';b.type='button';b.onclick=()=>navigate('business');$('.header-actions').append(b)}b.textContent=tr('商家入驻','For businesses');b.classList.toggle('active',page==='business')}
+ for(const [id,pg,zh,en] of [['bizTop','business','商家入驻','For businesses'],['storesTop','stores','本地商家','Local businesses']]){let b=document.getElementById(id);if(!b){b=document.createElement('button');b.id=id;b.className='language top-link';b.type='button';b.onclick=()=>navigate(pg);$('.header-actions').append(b)}b.textContent=tr(zh,en);b.classList.toggle('active',page===pg)}
+
  tabbar();footer()};
 
 function tabbar(){
@@ -164,7 +165,7 @@ function tabbar(){
  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.tab==='publish'?publish():navigate(b.dataset.tab))}
 
 function footer(){
- $('#footer').innerHTML=`<div class="foot-grid"><div><strong>${tr('澳塔 · Australia Mates','Australia Mates')}</strong><p>${tr('运营公司','Operated by')}：K&amp;S INTERNATIONAL PTY LTD · ABN 12 126 680 315</p><p>${tr('联系与投诉','Contact and complaints')}：<a href="mailto:${MAIL}">${MAIL}</a></p></div><div><b>${tr('了解','Learn')}</b><button type="button" data-fnav="about">${tr('关于我们','About us')}</button><button type="button" data-fnav="business">${tr('商家入驻','For businesses')}</button><button type="button" data-fhelp>${tr('帮助','Help')}</button><a href="mailto:${MAIL}">${tr('联系我们','Contact us')}</a></div><div><b>${tr('规则与条款','Rules and terms')}</b>${POL.map(([k,zh,en])=>`<button type="button" data-fpol="${k}">${tr(zh,en)}</button>`).join('')}</div></div><div class="foot-note">${tr('仅限 18 岁以上 · 当前未开通在线支付 · 活动审核不等于安全认证 · 地图 © OpenStreetMap contributors','Adults 18+ only · Online payments not yet enabled · Activity review is not a safety certification · Maps © OpenStreetMap contributors')}</div>`;
+ $('#footer').innerHTML=`<div class="foot-grid"><div><strong>${tr('澳塔 · Australia Mates','Australia Mates')}</strong><p>${tr('运营公司','Operated by')}：K&amp;S INTERNATIONAL PTY LTD · ABN 12 126 680 315</p><p>${tr('联系与投诉','Contact and complaints')}：<a href="mailto:${MAIL}">${MAIL}</a></p></div><div><b>${tr('了解','Learn')}</b><button type="button" data-fnav="about">${tr('关于我们','About us')}</button><button type="button" data-fnav="business">${tr('商家入驻','For businesses')}</button><button type="button" data-fnav="stores">${tr('本地商家','Local businesses')}</button><button type="button" data-fhelp>${tr('帮助','Help')}</button><a href="mailto:${MAIL}">${tr('联系我们','Contact us')}</a></div><div><b>${tr('规则与条款','Rules and terms')}</b>${POL.map(([k,zh,en])=>`<button type="button" data-fpol="${k}">${tr(zh,en)}</button>`).join('')}</div></div><div class="foot-note">${tr('仅限 18 岁以上 · 当前未开通在线支付 · 活动审核不等于安全认证 · 地图 © OpenStreetMap contributors','Adults 18+ only · Online payments not yet enabled · Activity review is not a safety certification · Maps © OpenStreetMap contributors')}</div>`;
  document.querySelectorAll('[data-fnav]').forEach(b=>b.onclick=()=>navigate(b.dataset.fnav));
  document.querySelectorAll('[data-fpol]').forEach(b=>b.onclick=()=>window.AM_showPolicy?.(b.dataset.fpol));
  document.querySelectorAll('[data-fhelp]').forEach(b=>b.onclick=()=>document.getElementById('supportLauncher')?.click())}
