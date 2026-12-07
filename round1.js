@@ -357,7 +357,7 @@ function showMyDot(m,pos,acc){
  g.addTo(m);m._myLayer=g}
 function addLocateControl(m,after){
  if(!window.L||!m||m._hasLocate)return;m._hasLocate=true;
- const C=L.Control.extend({options:{position:'bottomright'},onAdd(){
+ const C=L.Control.extend({options:{position:'topright'},onAdd(){
   const d=L.DomUtil.create('div','leaflet-bar locate-ctl'),a=L.DomUtil.create('a','',d);
   a.href='#';a.setAttribute('role','button');a.title=tr('定位到我的位置','Show my location');a.setAttribute('aria-label',a.title);
   a.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#2a7fff"/><circle cx="12" cy="12" r="8" fill="none" stroke="#2a7fff" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#2a7fff" stroke-width="2"/></svg>';
