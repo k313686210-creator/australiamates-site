@@ -160,10 +160,16 @@
         }));
         return { ok: true };
       }
+      if (p0 === 'stores' && !post) {
+        const r = await sb.from('merchant_directory').select('*').limit(500);
+        if (r.error) throw wrap(r.error);
+        return r.data;
+      }
       if (p0 === 'merchants' && post) {
         data(await sb.rpc('apply_merchant', {
           p_name: d.name, p_email: d.email, p_city: d.city, p_type: d.type, p_plan: d.plan,
-          p_phone: d.phone || null, p_abn: d.abn || null, p_address: d.address || null, p_accepted: d.accepted === true, p_version: d.version
+          p_phone: d.phone || null, p_abn: d.abn || null, p_address: d.address || null,
+          p_lat: d.lat == null ? null : Number(d.lat), p_lng: d.lng == null ? null : Number(d.lng), p_accepted: d.accepted === true, p_version: d.version
         }));
         return { ok: true };
       }

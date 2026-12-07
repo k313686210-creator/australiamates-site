@@ -218,6 +218,74 @@ const prevToggleSave=toggleSave;toggleSave=function(id){if(String(id).startsWith
 const prevUpdateResults2=updateResults;
 updateResults=function(){prevUpdateResults2();const r=$('#results');if(r&&r.querySelector('.sample-tag')&&!r.querySelector('.sample-banner'))r.insertAdjacentHTML('afterbegin',`<p class="notice sample-banner">${tr('带“示例活动”标记的是用来展示效果的虚构活动，不能报名。真实活动由会员发起、审核通过后显示在这里。','Activities marked “Sample” are fictional and show how listings look; you cannot join them. Real activities appear here once members publish them and they are approved.')}</p>`)};
 
+
+/* ---------- 本地商家：按位置排序的列表 / 地图 ---------- */
+const STORE_SAMPLES=[
+ ['Fern Social Café','mel','咖啡馆','Café','☕',-37.8068,144.9712,'Carlton Gardens 附近','Near Carlton Gardens','周末慢聊的咖啡馆，常有新朋友聚会。','A café for slow weekend chats and meetups.'],
+ ['Weekend Outdoors','mel','户外用品','Outdoor gear','⛺',-37.8183,144.9671,'Flinders Street 附近','Near Flinders Street','露营和徒步装备租借与交流。','Camping and hiking gear hire and advice.'],
+ ['Table & Co.','syd','桌游吧','Board-game bar','🎲',-33.8731,151.2113,'Hyde Park 附近','Near Hyde Park','新手友好的桌游吧，适合小组活动。','A beginner-friendly game bar for small groups.'],
+ ['Bondi Surf Hire','syd','运动租赁','Sports hire','🏄',-33.8915,151.2767,'Bondi Beach 附近','Near Bondi Beach','冲浪板与沙滩用品租借。','Surfboard and beach gear hire.'],
+ ['Riverside Bike Hire','bne','自行车租赁','Bike hire','🚲',-27.4750,153.0210,'South Bank 附近','Near South Bank','河边骑行租车，含头盔。','Riverside bike hire, helmets included.'],
+ ['South Bank Kitchen','bne','餐厅','Restaurant','🍜',-27.4785,153.0215,'South Bank 附近','Near South Bank','适合小组聚餐的餐厅。','A restaurant that suits small group dinners.'],
+ ['Kings Park Kiosk','per','咖啡亭','Kiosk','☕',-31.9610,115.8320,'Kings Park 附近','Near Kings Park','公园里的咖啡亭，日落散步后的好去处。','A park kiosk, a good stop after a sunset walk.'],
+ ['Swan River Kayaks','per','皮划艇租赁','Kayak hire','🛶',-31.9630,115.8530,'Swan River 附近','Near the Swan River','河上皮划艇租借。','Kayak hire on the river.'],
+ ['Botanic Dinner Club','adl','餐厅','Restaurant','🍽',-34.9170,138.6100,'Botanic Garden 附近','Near the Botanic Garden','AA 制小组聚餐的餐厅。','A restaurant for split-the-bill group dinners.'],
+ ['Rundle Board Games','adl','桌游吧','Board-game bar','🎲',-34.9230,138.6030,'Rundle Mall 附近','Near Rundle Mall','市中心桌游吧。','A city-centre board-game bar.']
+].map((d,i)=>({id:'sample-store-'+i,sample:true,name:d[0],city:d[1],type:{zh:d[2],en:d[3]},emoji:d[4],lat:d[5],lng:d[6],address:{zh:d[7],en:d[8]},desc:{zh:d[9],en:d[10]}}));
+const SS={pos:null,state:'idle',city:'all',view:'list',real:[]};
+const hav=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),x=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const kmText=k=>k<1?Math.round(k*1000)+' m':(k<10?k.toFixed(1):Math.round(k))+' km';
+function storeList(){
+ const real=SS.real.map(r=>({id:r.id,sample:false,name:r.name,city:r.city,type:{zh:r.type,en:r.type},emoji:'🏪',lat:r.lat,lng:r.lng,address:{zh:r.address,en:r.address},desc:null}));
+ let list=[...real];if(real.length<8)list=list.concat(STORE_SAMPLES);
+ if(SS.city!=='all')list=list.filter(s=>s.city===SS.city);
+ const ref=SS.pos||(SS.city!=='all'&&cities[SS.city]?{lat:cities[SS.city].lat,lng:cities[SS.city].lng}:null);
+ list.forEach(s=>s.km=ref?hav(ref.lat,ref.lng,s.lat,s.lng):null);
+ if(ref)list.sort((a,b)=>a.km-b.km);
+ return {list:list.slice(0,SS.view==='map'?40:24),ref}}
+function storeCard(s,row){
+ const tag=s.sample?`<span class="small-tag sample-tag">${tr('示例商家','Sample')}</span>`:`<span class="small-tag sponsored">${tr('本地商家','Local business')}</span>`;
+ const dist=s.km!=null?`<strong class="store-dist">${SS.pos?'':tr('距城市中心 ','From centre ')}${kmText(s.km)}</strong>`:'';
+ return `<article class="store-item ${row?'row':''}" data-store-id="${esc(s.id)}" tabindex="0"><div class="store-emoji">${s.emoji}</div><div class="store-body">${tag}<h3>${esc(s.name)}</h3><div class="event-place">${esc(loc(s.type))} · ${esc(cityName(s.city))}</div><div class="event-place">⌖ ${esc(loc(s.address))}</div>${s.desc?`<p>${esc(loc(s.desc))}</p>`:''}<div class="card-bottom">${dist}<button class="outline" data-acts="${esc(s.city)}">${tr('看这座城市的活动','Activities here')}</button></div></div></article>`}
+function drawStores(){
+ const box=$('#storeResults');if(!box)return;
+ if(map){map.remove();map=null}
+ const {list,ref}=storeList();
+ const note=SS.state==='asking'?tr('正在获取你的位置…','Getting your location…'):SS.pos?tr('已按你当前位置排序，由近到远。位置只在你的浏览器里用来计算距离，不会上传或保存。','Sorted by distance from where you are. Your location stays in your browser and is not uploaded or stored.'):(SS.state==='denied'?tr('没有获取到你的位置，请在下方选择城市，或点“使用我的位置”并允许定位。','We could not get your location. Choose a city below or tap “Use my location” and allow access.'):tr('选择城市，或点“使用我的位置”按距离排序。','Choose a city, or tap “Use my location” to sort by distance.'));
+ const sampleNote=list.some(s=>s.sample)?`<p class="notice sample-banner">${tr('带“示例商家”标记的是虚构商家，用来展示效果。真实商家审核通过后显示在这里。','Businesses marked “Sample” are fictional and show how the directory looks. Real businesses appear here once approved.')}</p>`:'';
+ const empty=`<div class="empty"><h3>${tr('这里还没有商家','No businesses here yet')}</h3><p>${tr('换一座城市看看，或者申请成为第一家。','Try another city, or apply to be the first.')}</p></div>`;
+ $('#storeNote').textContent=note;
+ if(SS.view==='list'){box.innerHTML=sampleNote+`<div class="store-grid2">${list.length?list.map(s=>storeCard(s,false)).join(''):empty}</div>`}
+ else{box.innerHTML=sampleNote+`<div class="map-layout"><div class="map-results">${list.length?list.map(s=>storeCard(s,true)).join(''):empty}</div><div class="map-wrap"><div id="map"></div></div></div>`}
+ box.querySelectorAll('[data-acts]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();city=b.dataset.acts;category='all';query='';navigate('discover')});
+ if(SS.view!=='map')return;
+ if(!window.L){$('#map').innerHTML=`<div class="map-fallback">${t('mapFailed')}</div>`;return}
+ const c0=ref||{lat:-27,lng:134};
+ map=L.map('map',{scrollWheelZoom:true,zoomControl:false}).setView([c0.lat,c0.lng],ref?12:4);L.control.zoom({position:'bottomright'}).addTo(map);
+ const st=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
+ L.control.layers({'地图 / Map':st,'卫星 / Satellite':sat},null,{position:'topright',collapsed:false}).addTo(map);
+ const ms={};const pts=[];
+ list.forEach(s=>{const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'pin-icon',html:`<div class="store-pin">${s.emoji}</div>`,iconSize:[36,36],iconAnchor:[18,18]})}).addTo(map).bindPopup(`<strong>${esc(s.name)}</strong><br>${esc(loc(s.type))}<br>${esc(loc(s.address))}${s.km!=null?'<br>'+kmText(s.km):''}`);ms[s.id]=m;pts.push([s.lat,s.lng])});
+ if(SS.pos){L.circleMarker([SS.pos.lat,SS.pos.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2a7fff',fillOpacity:1}).addTo(map).bindPopup(tr('你的位置','You are here'));pts.push([SS.pos.lat,SS.pos.lng])}
+ if(pts.length>1){const near=pts.slice(0,Math.min(pts.length,6));map.fitBounds(near,{padding:[40,40],maxZoom:14})}
+ box.querySelectorAll('.store-item').forEach(el=>el.onclick=()=>{const m=ms[el.dataset.storeId];if(m){map.setView(m.getLatLng(),15);m.openPopup()}})}
+function locateMe(){
+ if(!navigator.geolocation){SS.state='denied';drawStores();return}
+ SS.state='asking';drawStores();
+ navigator.geolocation.getCurrentPosition(p=>{SS.pos={lat:p.coords.latitude,lng:p.coords.longitude};SS.state='ok';SS.city='all';const sel=$('#storeCity');if(sel)sel.value='all';drawStores()},()=>{SS.state='denied';drawStores()},{enableHighAccuracy:false,timeout:9000,maximumAge:300000})}
+renderStores=function(){
+ $('#app').innerHTML=`<section class="subpage stores-page"><h1>${tr('本地商家','Local businesses')}</h1><p id="storeNote" class="muted-s"></p><div class="filter-row"><button class="chip" id="useLoc">📍 ${tr('使用我的位置','Use my location')}</button><select id="storeCity" aria-label="${tr('城市','City')}"><option value="all">${tr('全部城市','All cities')}</option>${Object.keys(cities).map(c=>`<option value="${c}">${cityName(c)}</option>`).join('')}</select><span class="view-switch"><button id="sList" class="${SS.view==='list'?'selected':''}">${tr('列表','List')}</button><button id="sMap" class="${SS.view==='map'?'selected':''}">${tr('地图','Map')}</button></span><button class="outline" id="storeApply">${t('applyMerchant')}</button></div><div id="storeResults"></div></section>`;
+ $('#storeCity').value=SS.city;
+ $('#storeCity').onchange=e=>{SS.city=e.target.value;if(SS.city!=='all')SS.pos=SS.pos;drawStores()};
+ $('#useLoc').onclick=locateMe;
+ $('#sList').onclick=()=>{SS.view='list';$('#sList').classList.add('selected');$('#sMap').classList.remove('selected');drawStores()};
+ $('#sMap').onclick=()=>{SS.view='map';$('#sMap').classList.add('selected');$('#sList').classList.remove('selected');drawStores()};
+ $('#storeApply').onclick=()=>merchantForm('basic');
+ drawStores();
+ if(window.AM_stores)window.AM_stores().then(r=>{SS.real=Array.isArray(r)?r:[];if($('#storeResults'))drawStores()}).catch(()=>{});
+ if(!SS.pos&&SS.state==='idle')locateMe()};
+
 render();
 openFromHash();
 })();

@@ -185,3 +185,12 @@ header{padding:0 3%}
 .sample-tag{background:#fff4d6;color:#7a5a00;border:1px dashed #c9a227}
 .sample-banner{margin:0 0 14px;grid-column:1/-1}
 .sample-note{margin:12px 0}
+
+.stores-page .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.store-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.store-item{display:flex;gap:14px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;cursor:pointer}
+.store-item.row{padding:12px}
+.store-emoji{font-size:30px;line-height:1;width:48px;height:48px;border-radius:12px;background:#eef3ec;display:flex;align-items:center;justify-content:center;flex:none}
+.store-body{min-width:0;flex:1}.store-body h3{margin:6px 0 4px}.store-body p{margin:6px 0;color:var(--muted)}
+.store-dist{color:var(--green)}
+.store-pin{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
