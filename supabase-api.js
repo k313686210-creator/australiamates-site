@@ -255,6 +255,7 @@
       }
 
       // ───── 管理后台 ─────
+      if (p0 === 'admin' && p1 === 'stats' && !post) return data(await sb.rpc('admin_stats'));
       if (p0 === 'admin' && !p1 && !post) {
         const [hosts, merchants, events, reports] = await Promise.all([
           sb.from('host_applications').select('*, profiles(display_name)').order('created_at', newest).limit(100),
