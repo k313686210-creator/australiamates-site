@@ -52,7 +52,6 @@ const demoSafety=safety; safety=function(){if(!live)return demoSafety();openModa
 $('#publishTop').onclick=()=>publish();$('#profile').onclick=()=>navigate(live?'account':'mine');
 $('#language').onclick=()=>{lang=lang==='zh'?'en':'zh';try{localStorage.setItem('am-lang',JSON.stringify(lang))}catch{}if($('#modal').open)$('#modal').close();document.querySelectorAll('.policy-reader').forEach(x=>x.remove());render()};
 async function init(){try{legal=await api('policies');await refresh();pilotSnapshot=state;loading=false;page=me.profile?'discover':'account';render()}catch(e){loading=false;if(e.code==='sign_in_required'){me=null;page='account';render()}else if(DEMO_ALLOWED){live=false;state=localState;render();toast(tr('服务暂未连接；当前为本机演示。','Service unavailable; showing device-local demo.'))}else{$('#demoStrip').textContent='';$('#app').innerHTML=`<section class="subpage"><h1>${tr('服务暂时不可用','Service temporarily unavailable')}</h1><p>${tr('请稍后刷新页面重试。','Please refresh and try again shortly.')}</p></section>`}}}
-render();init();
 
 
 function avatarUrl(path){return path?((window.AM_CONFIG||{}).SUPABASE_URL||'')+'/storage/v1/object/public/avatars/'+path:''}
@@ -83,4 +82,5 @@ $('#modal').addEventListener('close',()=>clearInterval(timer),{once:true});$('#c
 const _renderAccountBase=renderAccount;renderAccount=function(){_renderAccountBase();if(policyOutdated&&me?.profile){const n=document.createElement('p');n.className='notice';n.textContent=tr('条款已更新到新版本。请在下方资料表单勾选同意并保存，以继续报名和发布活动。','Our terms have been updated. Tick the agreement in the profile form below and save to keep joining and posting.');const box=document.querySelector('.account-panel');if(box)box.prepend(n)}};
 
 let _invalidShown=false;document.addEventListener('invalid',e=>{if(_invalidShown)return;_invalidShown=true;setTimeout(()=>{_invalidShown=false},400);const el=e.target,label=el.closest&&el.closest('label'),name=((label?label.innerText:el.name)||'').split('\n')[0].trim().slice(0,40);toast(tr('还没填完：','Not finished yet: ')+name+(el.type==='checkbox'?tr('（请勾选）',' (tick the box)'):''));try{el.scrollIntoView({block:'center'})}catch(x){}},true);
+render();init();
 })();
