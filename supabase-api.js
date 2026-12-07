@@ -67,6 +67,8 @@
       const d = body || {};
 
       if (p0 === 'policies' && !post) return policies;
+      // 本地商家名录:公开接口,不需要登录,只返回已通过审核商家的公开字段
+      if (p0 === 'stores' && !post) return data(await sb.rpc('merchant_directory_list'));
 
       const user = await currentUser();
 
@@ -159,11 +161,6 @@
           p_accepted: d.accepted === true, p_version: d.version
         }));
         return { ok: true };
-      }
-      if (p0 === 'stores' && !post) {
-        const r = await sb.from('merchant_directory').select('*').limit(500);
-        if (r.error) throw wrap(r.error);
-        return r.data;
       }
       if (p0 === 'merchants' && post) {
         data(await sb.rpc('apply_merchant', {
