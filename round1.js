@@ -28,7 +28,7 @@ function inDate(e){
 
 const prevFiltered=filtered;
 filtered=function(){
- const list=prevFiltered().filter(e=>!window.AM_isPast(e)&&inDate(e)&&(!F.open||e.capacity-e.joined>0));
+ const list=[...new Map([...prevFiltered(),...sampleList()].map(e=>[e.id,e])).values()].filter(e=>!window.AM_isPast(e)&&inDate(e)&&(!F.open||e.capacity-e.joined>0));
  if(F.sort==='spots')list.sort((a,b)=>(b.capacity-b.joined)-(a.capacity-a.joined)||(a.date+a.time).localeCompare(b.date+b.time));
  return list};
 
@@ -80,10 +80,10 @@ function decorate(){
 /* ---------- 卡片 ---------- */
 card=function(e,row=false){
  const saved=state.saved.includes(e.id),left=e.capacity-e.joined,img=esc(e.cover||photo[e.image]||photo.forest);
- const tag=`<span class="small-tag ${e.business?'sponsored':''}">${e.business?t('ad'):icon(e.cat)+' '+catName(e.cat)}</span>`;
+ const tag=e.sample?`<span class="small-tag sample-tag">${tr('示例活动','Sample')}</span>`:`<span class="small-tag ${e.business?'sponsored':''}">${e.business?t('ad'):icon(e.cat)+' '+catName(e.cat)}</span>`;
  const spots=left<=0?`<strong class="spots-full">${tr('已满','Full')}</strong>`:`<span class="${left<=2?'spots-low':''}">${tr('还剩 '+left+' 个名额',left+' places left')}</span>`;
  const cost=e.cost?`<strong>${t(e.cost==='aa'?'aa':'free')}</strong>`:`<span class="muted-s">${tr('费用见详情','Cost: see details')}</span>`;
- const saveBtn=`<button class="save ${saved?'saved':''}" data-save="${esc(e.id)}" aria-label="${saved?t('saved'):t('save')}">${saved?'♥':'♡'}</button>`;
+ const saveBtn=e.sample?'':`<button class="save ${saved?'saved':''}" data-save="${esc(e.id)}" aria-label="${saved?t('saved'):t('save')}">${saved?'♥':'♡'}</button>`;
  return `<article class="${row?'event-row':'event-card'}" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(loc(e.title))}">${row?`<img src="${img}" alt="" loading="lazy">`:`<div class="card-image"><img src="${img}" alt="" loading="lazy">${saveBtn}${tag}</div>`}<div class="${row?'':'card-info'}"><div class="event-date">${dateText(e)}</div><h3 class="event-title">${esc(loc(e.title))}</h3><div class="event-place">⌖ ${esc(cityName(e.city))} · ${esc(e.place)}</div><div class="event-host">${tr('发起人','Host')} ${esc(e.host||'')}</div>${row?tag:''}<div class="card-bottom"><span>${spots}</span>${row?saveBtn:cost}</div></div></article>`};
 
 /* ---------- 首页 ---------- */
@@ -123,6 +123,7 @@ function enhance(id){
  if(items[2])items[2].innerHTML=`<small>${tr('名额','Places')}</small>${left>0?tr('还剩 '+left+' 个',left+' left'):tr('已满','Full')}<br><small>${tr(e.joined+'/'+e.capacity+' 人已确认（含发起人）',e.joined+'/'+e.capacity+' confirmed, incl. host')}</small>`;
  if(items[3]&&!e.cost)items[3].innerHTML=`<small>${tr('费用','Cost')}</small>${tr('平台不收费','No platform fee')}<br><small>${tr('活动本身的费用、收款人和退款安排，以发起人在下方说明为准；本站不处理付款。','Any activity cost, payee and refund terms are set by the host below. We do not process payments.')}</small>`;
  const join=$('#detailJoin');
+ if(e.sample&&join){join.disabled=true;join.textContent=tr('示例活动，不能报名','Sample activity – no sign-up');const n=document.querySelector('#modalContent .notice');if(n)n.insertAdjacentHTML('beforebegin',`<p class="notice sample-note">${tr('这是一场示例活动，用来展示活动发布后的样子，发起人和人数都是虚构的，不能报名。真实活动由会员发起、审核通过后才会显示。','This is a sample activity showing how a listing looks. The host and numbers are fictional and you cannot join. Real activities appear once members publish them and they are approved.')}</p>`)}
  if(join&&left<=0&&!join.disabled){join.disabled=true;join.textContent=tr('已满','Full')}
  const others=all().filter(x=>x.host===e.host&&x.id!==id&&x.status==='approved'&&!window.AM_isPast(x)).slice(0,3);
  const notice=document.querySelector('#modalContent .notice');
@@ -189,6 +190,33 @@ const prevRender=render;
 render=function(){
  if(page==='about'){if(map){map.remove();map=null}document.title=tr('关于我们 · 澳塔','About us · Australia Mates');nav();renderAbout();return}
  prevRender()};
+
+
+/* ---------- 示例活动（真实活动不足时展示，明确标注） ---------- */
+const prevAll=all;
+const dayStr=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const SAMPLE_DEFS=[
+ ['mel','hike',2,'09:00','Jells Park',-37.898,145.192,'forest',5,10,['湖畔慢徒步 · 周末早晨','A gentle lakeside walk · weekend morning'],['在公园公共区域集合，沿湖慢走约 5 公里，边走边认识新朋友。','Meet in a public area of the park and walk about 5 km around the lake, getting to know new people.']],
+ ['syd','coffee',3,'10:00','Bondi Beach 周边 / nearby',-33.8915,151.2767,'coffee',4,8,['海边咖啡 · 周日慢聊','Seaside coffee · slow Sunday chat'],['先在公共区域碰面，再一起选附近的咖啡店。消费各自负担。','Meet in a public area, then choose a nearby café together. Everyone pays for their own order.']],
+ ['bne','cycle',4,'07:30','South Bank Parklands',-27.478,153.022,'cycle',3,8,['河边休闲骑行 · 不赶路','Riverside cycling · no rush'],['休闲速度，路线和里程由发起人在群里确认。自备头盔、自行车和饮水。','Easy pace. The host confirms route and distance in chat. Bring your own helmet, bike and water.']],
+ ['mel','games',5,'18:30','Federation Square 周边 / nearby',-37.816,144.966,'games',6,12,['桌游之夜 · 从一局开始认识','Board-game night · break the ice'],['新手友好，不需要自带桌游。费用各自负担。','Beginner friendly, no need to bring games. Everyone pays for their own food and drink.']],
+ ['per','hike',6,'17:00','Kings Park',-31.960,115.832,'forest',4,10,['Kings Park · 日落散步','Kings Park · a sunset stroll'],['沿公园步道走一圈，在观景处看日落后解散。','Walk the park paths and watch the sunset from a lookout before finishing.']],
+ ['adl','food',7,'18:30','Adelaide Botanic Garden 周边 / nearby',-34.917,138.612,'food',3,6,['认识一座城，从一起吃饭开始','Get to know the city over dinner'],['小范围聚餐，AA 制。','A small group dinner, split the bill.']],
+ ['syd','learn',9,'18:00','Hyde Park 周边 / nearby',-33.873,151.211,'learn',4,8,['AI 学习小组 · 带上你的问题','AI study circle · bring your questions'],['每人带一个想解决的问题，一起交流经验。','Everyone brings one question to work through together.']],
+ ['mel','camp',11,'14:00','Federation Square',-37.818,144.969,'camp',3,8,['露营行前交流 · 找到周末队友','Camping meetup · find your weekend crew'],['市区行前交流，聊装备、交通和想去的营地。不含露营本身。','A city-based planning meetup to talk gear, transport and campsites. Camping itself is not included.']]
+];
+const HOSTS=['示例 · Mia','示例 · Leo','示例 · Noah','示例 · Grace','示例 · Jack','示例 · Olivia','示例 · Ethan','示例 · Ava'];
+const SAMPLES=SAMPLE_DEFS.map((d,i)=>({id:'sample-'+i,sample:true,status:'approved',city:d[0],cat:d[1],date:dayStr(d[2]),time:d[3],place:d[4],lat:d[5],lng:d[6],image:d[7],joined:d[8],capacity:d[9],title:{zh:d[10][0],en:d[10][1]},desc:{zh:d[11][0],en:d[11][1]},cost:i===5||i===3||i===1?'aa':'free',host:HOSTS[i]}));
+function sampleList(){
+ const real=prevAll().filter(e=>!e.sample&&e.status==='approved'&&!window.AM_isPast(e)).length;
+ if(real>=8)return [];
+ const q=query.trim().toLowerCase();
+ return SAMPLES.filter(e=>(city==='all'||e.city===city)&&(category==='all'||e.cat===category)&&(!q||(loc(e.title)+' '+e.place).toLowerCase().includes(q)))}
+all=function(){return [...prevAll(),...SAMPLES.filter(s=>!prevAll().some(x=>x.id===s.id))]};
+const prevJoinForm=joinForm;joinForm=function(id){if(String(id).startsWith('sample-')){toast(tr('这是示例活动，不能报名。','This is a sample activity; you cannot join it.'));return}return prevJoinForm(id)};
+const prevToggleSave=toggleSave;toggleSave=function(id){if(String(id).startsWith('sample-')){toast(tr('示例活动不能收藏。','Sample activities cannot be saved.'));return}return prevToggleSave(id)};
+const prevUpdateResults2=updateResults;
+updateResults=function(){prevUpdateResults2();const r=$('#results');if(r&&r.querySelector('.sample-tag')&&!r.querySelector('.sample-banner'))r.insertAdjacentHTML('afterbegin',`<p class="notice sample-banner">${tr('带“示例活动”标记的是用来展示效果的虚构活动，不能报名。真实活动由会员发起、审核通过后显示在这里。','Activities marked “Sample” are fictional and show how listings look; you cannot join them. Real activities appear here once members publish them and they are approved.')}</p>`)};
 
 render();
 openFromHash();

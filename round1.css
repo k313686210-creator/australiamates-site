@@ -181,3 +181,7 @@ header{padding:0 3%}
 .preset-btn:hover{transform:scale(1.08)}
 .preset-btn.active{border-color:var(--gold);box-shadow:0 0 0 2px #fff inset}
 #profile{font-size:16px}
+
+.sample-tag{background:#fff4d6;color:#7a5a00;border:1px dashed #c9a227}
+.sample-banner{margin:0 0 14px;grid-column:1/-1}
+.sample-note{margin:12px 0}
