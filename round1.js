@@ -142,7 +142,26 @@ function enhance(id){
    notice.before(box);box.querySelectorAll('[data-nb]').forEach((b,i)=>b.onclick=()=>storeDetail(near[i].id))}}
  const actions=document.querySelector('#modalContent .modal-actions');
  if(actions&&!$('#copyLink')){const b=document.createElement('button');b.type='button';b.className='outline';b.id='copyLink';b.textContent=tr('复制链接','Copy link');
-  b.onclick=async()=>{const url=location.origin+location.pathname+'#event='+id;try{await navigator.clipboard.writeText(url);toast(tr('链接已复制。','Link copied.'))}catch{toast(url)}};actions.prepend(b)}}
+  b.onclick=async()=>{const url=location.origin+location.pathname+'#event='+id;try{await navigator.clipboard.writeText(url);toast(tr('链接已复制。','Link copied.'))}catch{toast(url)}};actions.prepend(b)}
+ if(actions&&!$('#shareEv')){const sb=document.createElement('button');sb.type='button';sb.className='outline';sb.id='shareEv';sb.textContent=tr('分享','Share');
+  sb.onclick=async()=>{const url=location.origin+location.pathname+'#event='+id,ttl=tr(e.title.zh||e.title,e.title.en||e.title),txt=ttl+' · '+dateText(e)+' · '+cityName(e.city)+'\n'+tr('来澳塔一起参加：','Join on Australia Mates: ')+url;
+   if(navigator.share){try{await navigator.share({title:ttl,text:txt,url});return}catch(err){if(err&&err.name==='AbortError')return}}
+   try{await navigator.clipboard.writeText(txt);toast(tr('分享文案已复制，可直接粘贴到微信或小红书。','Share text copied. Paste it into WeChat or RedNote.'))}catch{toast(txt)}};
+  const pb=document.createElement('button');pb.type='button';pb.className='outline';pb.id='posterEv';pb.textContent=tr('保存海报','Save poster');pb.onclick=()=>makePoster(e);
+  actions.prepend(sb);actions.prepend(pb)}}
+function makePoster(e){
+ const W=1080,H=1100,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#1f5f46');grad.addColorStop(1,'#2f7d5b');g.fillStyle=grad;g.fillRect(0,0,W,H);
+ g.fillStyle='#fff';g.fillRect(60,200,W-120,H-460);
+ g.fillStyle='#fff';g.font='700 52px system-ui,sans-serif';g.fillText(tr('澳塔 · Australia Mates','Australia Mates'),60,120);
+ g.font='400 30px system-ui,sans-serif';g.fillText(tr('在澳洲，找人一起去做想做的事','Find people to do things with, across Australia'),60,166);
+ const ttl=String(tr(e.title.zh||e.title,e.title.en||e.title));g.fillStyle='#17332a';g.font='700 56px system-ui,sans-serif';
+ let y=320,line='';for(const ch of ttl){if(g.measureText(line+ch).width>W-200){g.fillText(line,100,y);y+=76;line=ch}else line+=ch}g.fillText(line,100,y);
+ g.font='400 38px system-ui,sans-serif';g.fillStyle='#456';y+=100;
+ for(const t2 of [dateText(e),cityName(e.city),(e.place||e.address||'')+'',tr('名额 '+e.capacity+' 人','Places: '+e.capacity)].filter(Boolean)){g.fillText(String(t2).slice(0,30),100,y);y+=64}
+ g.fillStyle='#fff';g.font='600 40px system-ui,sans-serif';g.fillText('australiamates.com.au',60,H-150);
+ g.font='400 30px system-ui,sans-serif';g.fillText(tr('搜索活动，免费报名','Search the activity and request a place — free'),60,H-100);
+ c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='australia-mates-activity.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(tr('海报已保存。','Poster saved.'))},'image/png')}
 $('#modal').addEventListener('close',()=>{if(location.hash.startsWith('#event='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}});
 
 function openFromHash(){
